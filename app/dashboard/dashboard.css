@@ -1,0 +1,116 @@
+.dashboard-content {
+    flex: 1;
+    padding: 40px;
+    background-color: #f8fafc;
+    padding-left: 100px; 
+  }
+  
+  .dashboard-header h1 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 30px;
+    color: #000;
+  }
+  
+  /* GRID DOS CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 15px;
+    margin-bottom: 40px;
+    border-radius: 8px;
+  }
+  
+  .card-filtro {
+    background: white;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    border: 2px solid transparent;
+  }
+  
+  .card-filtro:hover {
+    transform: translateY(-3px);
+  }
+  
+  .card-filtro.active {
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+  }
+  
+  .card-top {
+    padding: 8px 5px;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  
+  .card-value {
+    padding: 25px 10px;
+    font-size: 28px;
+    font-weight: bold;
+  }
+  
+  /* CORES DOS CARDS  */
+  .cinza .card-top { background-color: #556080; }
+  .cinza { background-color: #edeff2; }
+  
+  .azul .card-top { background-color: #1e88e5; }
+  .azul { background-color: #e3f2fd; }
+  
+  .laranja .card-top { background-color: #ffa000; }
+  .laranja { background-color: #fff8e1; }
+  
+  .vermelho .card-top { background-color: #e53935; }
+  .vermelho { background-color: #ffebee; }
+  
+  .roxo .card-top { background-color: #7e57c2; }
+  .roxo { background-color: #f3e5f5; }
+  
+  .azul-claro .card-top { background-color: #3949ab; }
+  .azul-claro { background-color: #e8eaf6; }
+  
+  .verde-agua .card-top { background-color: #00897b; }
+  .verde-agua { background-color: #e0f2f1; }
+  
+  /* TABELA */
+  .tabela-container {
+    background: white;
+    border: 2px solid #3b82f6;
+    border-radius: 4px;
+    padding: 10px;
+    position: relative;
+  }
+  
+  .tabela-header-icon {
+    text-align: right;
+    padding-bottom: 10px;
+    color: #94a3b8;
+  }
+  
+  .tabela-demandas {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .tabela-demandas th {
+    background-color: #e2e8f0;
+    border: 1px solid #000;
+    padding: 12px;
+    font-size: 14px;
+  }
+  
+  .tabela-demandas td {
+    border: 1px solid #000;
+    padding: 10px;
+    font-size: 13px;
+    text-align: center;
+  }
+  
+  .pds-text {
+    text-align: left !important;
+    max-width: 500px;
+  }
