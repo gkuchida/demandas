@@ -1,0 +1,129 @@
+.atualizar-wrapper {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px; /* Espaço entre a div de busca e a de dados */
+  }
+  
+  /* DIV SUPERIOR: ESTREITA E LARGA */
+  .busca-bar {
+    width: 100%;
+    max-width: 900px;
+    background: #ffffff;
+    padding: 15px 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  
+  .busca-form {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .busca-form label {
+    font-weight: bold;
+    color: #1e293b;
+    white-space: nowrap;
+  }
+  
+  .busca-form input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    outline: none;
+  }
+  
+  /* DIV INFERIOR: MESMA LARGURA, MAIS COMPRIDA */
+  .dados-container {
+    width: 100%;
+    max-width: 900px;
+    background: #ffffff;
+    min-height: 400px; /* Mais comprida */
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+  }
+  
+  /* GRID DE CAMPOS */
+  .grid-campos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  
+  .campo.full { grid-column: span 2; }
+  
+  .campo label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #334155;
+  }
+  
+  .campo input, .campo textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+  }
+  
+  /* RODAPÉ DE BOTÕES */
+  .rodape-botoes {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+  
+  .rodape-botoes button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    color: white;
+  }
+  
+  /* CORES DOS BOTÕES */
+  .btn-azul { background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
+  .btn-verde { background: #22c55e; }
+  .btn-cinza { background: #64748b; }
+  .btn-vermelho { background: #ef4444; }
+  
+  /* ESTADO VAZIO */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    color: #94a3b8;
+    gap: 15px;
+  }
+
+  .select-customizado {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: white;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+  }
+  
+  .select-customizado:focus {
+    border-color: #1e3a8a;
+    outline: none;
+    box-shadow: 0 0 5px rgba(30, 58, 138, 0.2);
+  }

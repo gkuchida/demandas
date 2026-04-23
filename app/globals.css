@@ -1,0 +1,60 @@
+/* Reset total */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #F0F4F8;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Agrupamento dos ícones */
+.sidebar-container {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 80px;
+  height: 100vh;
+  background-color: #001529; 
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30px 0;
+  box-sizing: border-box;
+  z-index: 999;
+}
+
+.sidebar-top, .sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  align-items: center;
+  width: 100%;
+}
+
+/* Estilização dos Ícones */
+.sidebar-container svg {
+  color: #d1d5db; 
+  width: 28px;
+  height: 28px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+/* Efeito de hover nos ícones */
+.sidebar-container svg:hover {
+  color: #ffffff; 
+  transform: scale(1.1);
+}
+
+/* Ajuste no componente SidebarItem */
+.sidebar-container a {
+  text-decoration: none;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+

@@ -1,0 +1,164 @@
+/* CONTAINER PAI DO CONTEÚDO */
+.container-geral {
+    display: flex;
+    width: 100%;
+    padding-left: 80px; 
+    min-height: 100vh;
+  }
+  
+  /* LAYOUT DE DUAS COLUNAS NO CENTRO */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 350px; 
+    gap: 30px;
+    width: 100%;
+    padding: 40px;
+    align-items: start;
+  }
+  
+  /* ÁREA DO FORMULÁRIO */
+  .coluna-cadastro {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  }
+  
+  .page-header {
+    margin-bottom: 30px;
+    border-bottom: 2px solid #f0f2f5;
+    padding-bottom: 15px;
+  }
+  
+  .grid-form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 20px;
+  }
+  
+  /* INPUTS ESTILIZADOS */
+  .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .campo label {
+    font-weight: 600;
+    font-size: 13px;
+    color: #334155;
+    text-transform: uppercase;
+  }
+  
+  .campo input, .campo select {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border 0.2s;
+  }
+  
+  .campo input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+
+  .campo select:invalid,
+  .campo select option[value=""] {
+    font-size: 12px; 
+    color: #94a3b8;  
+    }
+
+    /* Garante que as opções reais voltem ao tamanho normal quando o menu abrir */
+    .campo select option {
+    font-size: 14px;
+    color: #334155;
+    }
+  
+  /* Botões: Alinhados à esquerda abaixo do form */
+  .botoes-acoes {
+    margin-top: 30px;
+    display: flex;
+    gap: 12px;
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+    justify-content: center;    
+  }
+  
+  .btn-salvar, .btn-limpar, .btn-cancelar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  
+  .btn-salvar { background-color: #28a745; }
+  .btn-limpar { background-color: #007bff; }
+  .btn-cancelar { background-color: #6c757d; }
+  
+  /* COLUNA DE ATUALIZAÇÕES (DIREITA) */
+  .coluna-recentes {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    position: sticky;
+    top: 40px;
+  }
+
+  .card-recente {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 16px;
+  }
+  
+  .pds-tag {
+    background-color: #e0e7ff;
+    color: #4338ca;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  /*Caixa opções */
+  .lblcaixa{
+    font-size: 5px;
+  }
+
+  .campo-cheio {
+    grid-column: span 2;
+  }
+  
+  .campo textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background-color: #fafafa;
+    font-family: inherit;
+    resize: vertical;    
+    min-height: 120px;   
+    outline: none;
+    transition: all 0.2s ease;
+  }
+  
+  .campo textarea:focus {
+    border-color: #3b82f6;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+  
+  /* Estilo para o placeholder do textarea */
+  .campo textarea::placeholder {
+    font-size: 12px;
+    color: #94a3b8;
+  }

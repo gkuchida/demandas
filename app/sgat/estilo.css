@@ -1,0 +1,117 @@
+/* Layout Base - Garante que o conteúdo não fique embaixo da sidebar */
+.container-geral {
+    display: flex;
+    min-height: 100vh;
+    background-color: #f4f7f6;
+  }
+  
+  .main-layout {
+    flex: 1;
+    padding: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  
+  .page-header {
+    margin-bottom: 30px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 10px;
+  }
+  
+  .page-header h1 {
+    color: #1e293b;
+    font-size: 24px;
+    margin: 0;
+  }
+  
+  /* Grid de Cards SGAT */
+  .grid-sgat {
+    display: grid;
+    grid-template-columns: 1fr; /* Uma OS por linha, igual às tabelas da planilha */
+    gap: 40px;
+  }
+  
+  /* Card da OS */
+  .card-os {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+  }
+  
+  .card-os-header {
+    background-color: #f8fafc;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #2563eb; /* Linha azul de destaque */
+  }
+  
+  .card-os-header h2 {
+    font-size: 16px;
+    color: #334155;
+    margin: 0;
+    font-weight: 700;
+  }
+  
+  .pf-badge {
+    background-color: #2563eb;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  
+  /* Tabela Interna Estilo Excel */
+  .tabela-sgat {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .tabela-sgat th {
+    background-color: #f1f5f9;
+    text-align: left;
+    padding: 12px 20px;
+    color: #64748b;
+    font-size: 13px;
+    text-transform: uppercase;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  
+  .tabela-sgat td {
+    padding: 12px 20px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+    color: #334155;
+  }
+  
+  .tabela-sgat tr:last-child td {
+    border-bottom: none;
+  }
+  
+  /* Cores específicas para as colunas */
+  .pds-numero {
+    font-weight: 600;
+    color: #2563eb;
+  }
+  
+  .data-col {
+    color: #64748b;
+  }
+  
+  .pf-valor {
+    font-weight: 700;
+    color: #0f172a;
+    text-align: right;
+  }
+  
+  /* Responsividade */
+  @media (max-width: 768px) {
+    .main-layout {
+      padding: 20px;
+    }
+  }

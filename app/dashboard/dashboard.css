@@ -1,0 +1,157 @@
+.dashboard-content {
+    flex: 1;
+    padding: 40px;
+    background-color: #f8fafc;
+    padding-left: 100px; 
+  }
+  
+  .dashboard-header h1 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 30px;
+    color: #000;
+  }
+  
+  /* GRID DOS CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 15px;
+    margin-bottom: 40px;
+    border-radius: 8px;
+    top: 50px;
+  }
+  
+  .card-filtro {
+    background: white;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    border: 2px solid transparent;
+  }
+  
+  .card-filtro:hover {
+    transform: translateY(-3px);
+  }
+  
+  .card-filtro.active {
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+  }
+  
+  .card-top {
+    padding: 8px 5px;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  
+  .card-value {
+    padding: 25px 10px;
+    font-size: 28px;
+    font-weight: bold;
+  }
+  
+  /* Total */
+  .cinza { background-color: #EDF2F7; }
+  .cinza .card-top { background-color: #4A5568; }
+
+  /* Atrasados */
+  .vermelho { background-color: #FFF5F5; }
+  .vermelho .card-top { background-color: #E53E3E; }
+
+  /* Sem análise */
+  .azul-claro { background-color: #EBF8FF; }
+  .azul-claro .card-top { background-color: #3182CE; color: white; }
+
+  /* Aguardando prazo */
+  .indigo { background-color: #F5F3FF; }
+  .indigo .card-top { background-color: #44337A; }
+
+  /* Celepar testar */
+  .ambar { background-color: #FFFBEB; }
+  .ambar .card-top { background-color: #D69E2E; color: black; }
+
+  /* Cliente homologar */
+  .roxo { background-color: #FAF5FF; }
+  .roxo .card-top { background-color: #805AD5; }
+
+  /* Finalizado */
+  .verde-escuro { background-color: #E6FFFA; }
+  .verde-escuro .card-top { background-color: #285E61; }
+
+  /* Com pendências */
+  .rosa { background-color: #FFF5F7; }
+  .rosa .card-top { background-color: #B83280; }
+
+  /* Aguardando nova previsão */
+  .creme { 
+    background-color: #FFFDF0 !important; 
+  }
+
+  .creme .card-top { 
+    background-color: #F6AD55 !important; 
+    color: black;
+  }
+
+  /* Estado Ativo (Borda azul ao clicar) */
+  .card-filtro.active {
+      outline: 2px solid #4299E1;
+      box-shadow: 0 0 10px rgba(66, 153, 225, 0.5);
+  }
+  
+  /* TABELA */
+  .tabela-container {
+    background: white;
+    border: 2px solid #3b82f6;
+    border-radius: 4px;
+    padding: 10px;
+    position: relative;
+    top: 80px;
+  }
+  
+  .tabela-header-icon {
+    text-align: right;
+    padding-bottom: 10px;
+    color: #94a3b8;
+  }
+  
+  .tabela-demandas {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .tabela-demandas th {
+    background-color: #e2e8f0;
+    border: 1px solid #000;
+    padding: 12px;
+    font-size: 14px;
+  }
+  
+  .tabela-demandas td {
+    border: 1px solid #000;
+    padding: 10px;
+    font-size: 13px;
+    text-align: center;
+  }
+  
+  .pds-text {
+    text-align: left !important;
+    max-width: 500px;
+  }
+
+  .linha-clicavel {
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .linha-clicavel:hover {
+      background-color: #f0f7ff !important; 
+  }
+  
+  .pds-text strong {
+      color: #0056b3;
+  }

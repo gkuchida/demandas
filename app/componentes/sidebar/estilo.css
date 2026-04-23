@@ -1,0 +1,33 @@
+/* Força o desaparecimento de qualquer texto dentro do link que não seja o ícone */
+.sidebar-container a {
+    font-size: 0 !important;
+    color: transparent !important;
+    position: relative;
+}
+
+/* O span (balão) volta a ter tamanho de fonte, mas fica escondido */
+.sidebar-container a span {
+    display: none !important; 
+    position: absolute;
+    left: 70px;
+    font-size: 13px !important;
+    color: white !important;
+    background: #1e293b;
+    padding: 5px 10px;
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+/* Mostra apenas no hover */
+.sidebar-container a:hover span {
+    display: block !important;
+}
+
+.logout-wrapper {
+    cursor: pointer;
+    width: 100%;
+  }
+  
+  .logout-wrapper:hover {
+    filter: brightness(1.2);
+  }

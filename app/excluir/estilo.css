@@ -1,0 +1,46 @@
+/* ESTRUTURA */
+.container-geral { display: flex; min-height: 100vh; background-color: #f4f7f9; }
+
+.main-layout { 
+    flex: 1; display: flex; padding: 30px; gap: 30px; 
+    margin-left: 80px; /* Recuo para não bater na sidebar */
+}
+
+.coluna-cadastro { flex: 2.5; }
+.coluna-recentes { flex: 1; }
+
+/* CABEÇALHO */
+.page-header h1 { font-size: 26px; font-weight: 800; color: #1a202c; margin-bottom: 5px; }
+.usuario-badge-top { color: #3182ce; font-weight: bold; }
+
+/* ABAS */
+.abas-container { display: flex; gap: 5px; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; }
+.aba-btn { 
+    background: none; border: none; padding: 12px 20px; cursor: pointer; 
+    font-weight: 600; color: #718096; display: flex; align-items: center; gap: 8px;
+}
+.aba-btn.ativa { color: #3182ce; border-bottom: 3px solid #3182ce; background: #ebf8ff; border-radius: 6px 6px 0 0; }
+
+/* FORMULÁRIO E BUSCA */
+.formulario-demanda { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+.busca-unificada { display: flex; gap: 10px; }
+.grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.campo-cheio { grid-column: span 2; }
+.campo p { margin-top: 5px; font-size: 15px; color: #2d3748; }
+
+/* CARD DE RESULTADO */
+.resultado-exclusao-card { margin-top: 25px; padding: 20px; background: #fff5f5; border: 1px dashed #feb2b2; border-radius: 8px; }
+.alerta-danger { display: flex; align-items: center; gap: 10px; color: #c53030; font-weight: bold; margin-bottom: 15px; }
+.btn-excluir-final { 
+    width: 100%; background: #e53e3e; color: white; border: none; padding: 12px; 
+    border-radius: 6px; font-weight: bold; margin-top: 20px; cursor: pointer; display: flex; justify-content: center; gap: 8px;
+}
+
+/* TABELA LIXEIRA */
+.tabela-excluidos { width: 100%; border-collapse: collapse; }
+.tabela-excluidos th { text-align: left; padding: 12px; background: #f7fafc; color: #4a5568; font-size: 12px; text-transform: uppercase; }
+.tabela-excluidos td { padding: 12px; border-bottom: 1px solid #edf2f7; font-size: 14px; }
+
+/* ANIMAÇÃO */
+.animate-in { animation: fadeIn 0.3s ease-in; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
