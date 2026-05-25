@@ -33,15 +33,26 @@ export default function AtualizarCadastro() {
       return;
     }
 
-    const historico = JSON.parse(localStorage.getItem(`demanda_${pds}`));
+    // 1. Pegar todas as chaves do localStorage
+    const chaves = Object.keys(localStorage);
 
-    if (historico && historico.length > 0) {      
-      const dadosMaisRecentes = historico[historico.length - 1];
+    // 2. Filtrar chaves que começam com 'demanda_' e contenham o texto digitado    
+    const chaveEncontrada = chaves.find(key => 
+      key.startsWith('demanda_') && 
+      key.toLowerCase().includes(pds.toLowerCase())
+    );
+
+    if (chaveEncontrada) {
+      const historico = JSON.parse(localStorage.getItem(chaveEncontrada));
       
-      setFormData(dadosMaisRecentes);
-      setCarregado(true);
+      if (historico && historico.length > 0) {      
+        const dadosMaisRecentes = historico[historico.length - 1];       
+        
+        setFormData(dadosMaisRecentes);
+        setCarregado(true);
+      }
     } else {      
-      alert("PDS não encontrada no sistema local.");
+      alert("PDS não encontrada com esse termo de busca.");
       setCarregado(false);
     }
   };
@@ -237,7 +248,7 @@ export default function AtualizarCadastro() {
                     <option value="Aguardando Celepar testar">Aguardando Celepar testar</option>
                     <option value="Aguardando cliente homologar">Aguardando cliente homologar</option>
                     <option value="Aguardando entrega">Aguardando entrega pacote (no prazo)</option>
-                    <option value="Aguardando prazo">Aguardando novo prazo e pacote</option>                                 
+                    <option value="Aguardando prazo">Aguardando novo prazo e pacote Digidata</option>                                 
                     <option value="Atrasado">Atrasado</option>       
                     <option value="Finalizado">Finalizado</option>
                     <option value="Reprogramado adiantado">Reprogramado adiantado</option>

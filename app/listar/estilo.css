@@ -1,17 +1,23 @@
-/* Container Principal para dar respiro das bordas e da sidebar */
+/* Container Principal*/
 .lista-wrapper {
     padding: 40px;
-    margin-left: 64px; /* Ajuste conforme a largura da sua sidebar */
+    margin-left: 64px; 
     background-color: #f8fafc;
     min-height: 100vh;
   }
   
-  /* Header com título e busca alinhados */
+  /* Header*/
   .lista-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
+    align-items: flex-start;
+    flex-wrap: wrap;         
+    gap: 20px;    
+  }
+
+  .barra-acoes {
+    width: 100%;
+    max-width: 400px;
   }
   
   .titulo-secao h1 {
@@ -20,27 +26,25 @@
     font-weight: 700;
   }
   
-  /* Barra de busca mais moderna */
-  .input-busca {
+  /* Barra de busca*/
+  .input-busca {    
     display: flex;
     align-items: center;
-    gap: 10px;
+    min-width: 300px; 
     background: white;
-    border: 1px solid #e2e8f0;
-    padding: 10px 16px;
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
-    width: 400px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    padding: 8px 12px;
   }
   
   .input-busca input {
     border: none;
     outline: none;
-    width: 100%;
-    font-size: 14px;
+    flex: 1; 
+    margin-left: 8px;
   }
   
-  /* A TABELA - O segredo do alinhamento */
+  /*TABELA*/
   .tabela-container {
     background: white;
     border-radius: 12px;
@@ -52,7 +56,7 @@
   .tabela-limpa {
     width: 100%;
     border-collapse: collapse;
-    table-layout: fixed; /* Força as larguras das colunas */
+    table-layout: fixed;
   }
   
   /* Cabeçalho da Tabela */
@@ -78,7 +82,7 @@
     text-overflow: ellipsis;
   }
   
-  /* Zebra Striping para não se perder na leitura */
+  /* Zebra Striping*/
   .tabela-limpa tbody tr:nth-child(even) {
     background-color: #fdfdfd;
   }
@@ -88,9 +92,9 @@
   }
   
   /* Definição de Larguras das Colunas */
-  .col-pds { width: 100px; font-weight: 700; color: #2563eb; }
-  .col-cliente { width: 180px; }
-  .col-analista { width: 150px; }
+  .col-pds { width: 400px; font-weight: 700; color: #2563eb; }
+  .col-cliente { width: 40px; }
+  .col-analista { width: 80px; }
   .col-estado { width: 140px; }
   .col-previsao { width: 120px; }
   .col-pfs { width: 80px; text-align: center; }
@@ -124,12 +128,12 @@
   }
 
   .linha-clicavel {
-    cursor: pointer; /* Muda o mouse para a "mãozinha" */
+    cursor: pointer; 
     transition: all 0.2s ease;
   }
   
   .linha-clicavel:hover {
-    background-color: #f1f7ff !important; /* Azul bem clarinho no hover */
-    transform: scale(1.002); /* Levíssimo zoom para dar profundidade */
-    box-shadow: inset 4px 0 0 #2563eb; /* Barrinha azul na esquerda ao focar */
+    background-color: #f1f7ff !important;
+    transform: scale(1.002); 
+    box-shadow: inset 4px 0 0 #2563eb;
   }

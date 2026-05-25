@@ -23,8 +23,6 @@ export default function Cadastrar() {
   const [fim, setFim] = useState('');
   const [faturado, setFaturado] = useState('');
   const [observacao, setObservacao] = useState('');
-
-  // --- ESTADO PARA A SIDEBAR ---
   const [demandasParaSidebar, setDemandasParaSidebar] = useState([]);
 
   // --- CARREGAMENTO DE DADOS (SIDEBAR) ---
@@ -103,7 +101,7 @@ export default function Cadastrar() {
       ultimaAlteracao: new Date().toISOString()
     };
 
-    // 2. CORREÇÃO: Salvar como um ARRAY de histórico    
+    // 2. Salvar como um ARRAY de histórico    
     const historicoInicial = [novaDemanda];
 
     localStorage.setItem(`demanda_${pdsdigidata}`, JSON.stringify(historicoInicial));

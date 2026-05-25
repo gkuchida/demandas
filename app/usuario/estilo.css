@@ -3,7 +3,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #0f172a; /* Azul bem escuro para combinar com a sidebar */
+    background-color: #0f172a;
   }
   
   .login-box {

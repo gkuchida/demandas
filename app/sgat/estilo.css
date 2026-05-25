@@ -1,4 +1,4 @@
-/* Layout Base - Garante que o conteúdo não fique embaixo da sidebar */
+/* Layout Base*/
 .container-geral {
     display: flex;
     min-height: 100vh;
@@ -28,7 +28,7 @@
   /* Grid de Cards SGAT */
   .grid-sgat {
     display: grid;
-    grid-template-columns: 1fr; /* Uma OS por linha, igual às tabelas da planilha */
+    grid-template-columns: 1fr; 
     gap: 40px;
   }
   
@@ -47,7 +47,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid #2563eb; /* Linha azul de destaque */
+    border-bottom: 2px solid #2563eb;
   }
   
   .card-os-header h2 {
@@ -108,10 +108,58 @@
     color: #0f172a;
     text-align: right;
   }
+
+    /*Campo de Busca */
+  .input-busca {
+    position: absolute;
+    display: flex;    
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 12px;
+    transition: all 0.2s ease;
+    width: auto;
+    max-width: 50px; 
+    top: 150px
+  }
+
+  .input-busca:focus-within {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+
+  .input-busca svg {
+    color: #94a3b8;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+
+  .input-busca input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-size: 0.95rem;
+    color: #1e293b;
+    background: transparent;
+  }
+
+  .input-busca input::placeholder {
+    color: #94a3b8;
+  }
   
   /* Responsividade */
   @media (max-width: 768px) {
     .main-layout {
       padding: 20px;
+    }
+
+    .page-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  
+    .input-busca {
+        max-width: 100%;
+        margin-top: 15px;
     }
   }

@@ -9,20 +9,53 @@ export default function Dashboard() {
   const router = useRouter();
   const [demandasReais, setDemandasReais] = useState([]);
   const [filtroAtivo, setFiltroAtivo] = useState('Total de demandas');
-
+{/*
   useEffect(() => {
     const carregarDados = () => {
       try {
-        const chaves = Object.keys(localStorage);
-        const lista = chaves
+        console.log(Object.keys(Dadosdemandas[0]));
+        //const chaves = Object.keys(localStorage);
+        const chaves = Object.keys(Dadosdemandas);
+        console.log(chaves);
+        let lista = chaves
           .filter(key => key.startsWith('demanda_'))
           .map(key => {
-            const dadoRaw = localStorage.getItem(key);
+            //const dadoRaw = localStorage.getItem(key);
+            console.log(key);
+            Dadosdemandas[key].map(dados=> {
+            let dadoRaw = dados;
+            console.log(dadoRaw);
             if (!dadoRaw) return null;
-            const dado = JSON.parse(dadoRaw);
-            return Array.isArray(dado) ? dado[dado.length - 1] : dado;
+            //const dado = JSON.parse(dadoRaw);
+            const dado = (dadoRaw);
+            return Array.isArray(dado) ? dado[dado.length - 1] : dado;})
           })
           .filter(Boolean);
+
+        // --- LÓGICA DE ORDENAÇÃO ---
+        lista.sort((a, b) => {
+          const converterData = (str) => {            
+            if (!str || str === '-' || str === '--' || str === "") {
+                return new Date(0); 
+            }
+            
+            // Assume o formato DD/MM/AAAA
+            const partes = str.split('/');
+            if (partes.length === 3) {
+                const [dia, mes, ano] = partes;
+                return new Date(ano, mes - 1, dia);
+            }
+            
+            // Fallback para datas que por acaso venham em formato ISO (AAAA-MM-DD)
+            const dataIso = new Date(str);
+            return isNaN(dataIso.getTime()) ? new Date(0) : dataIso;
+          };
+
+          // Ordena: data de B (novo) menos data de A (velho) = Decrescente
+          return converterData(b.abertura) - converterData(a.abertura);
+        });
+        // ------------------------------------------
+
         setDemandasReais(lista);
       } catch (error) {
         console.error("Erro ao carregar dados:", error);
@@ -30,46 +63,122 @@ export default function Dashboard() {
     };
     carregarDados();
   }, []);
+ */}
+ 
+ // Dentro do seu componente Dashboard:
+
+ useEffect(() => {
+  async function carregarDados() {
+    try {
+      const response = await fetch('http://10.15.22.19:2000/demandas');
+      const dadosBrutos = await response.json();
+      
+      console.log("DADOS CHEGARAM:", dadosBrutos);
+
+      // 1. Normalizar os dados (converte todas as chaves para minúsculas)
+      // Isso evita o problema do Oracle mandar PDSDIGIDATA em vez de pdsdigidata
+      const dadosNormalizados = dadosBrutos.map(item => {
+        const novoItem = {};
+        for (let chave in item) {
+          novoItem[chave.toLowerCase()] = item[chave];
+        }
+        return novoItem;
+      });
+
+      // 2. Lógica de UNIFICAÇÃO (Usando o nome já normalizado)
+      const mapaUnique = {};
+      dadosNormalizados.forEach(item => {
+        if (item && item.pdsdigidata) { 
+          mapaUnique[item.pdsdigidata] = item;
+        }
+      });
+
+      let listaFinal = Object.values(mapaUnique);
+
+      // 3. Lógica de ORDENAÇÃO
+      listaFinal.sort((a, b) => {
+        const converterData = (str) => {            
+          if (!str || str === '-' || str === '--' || str === "") return new Date(0); 
+          const partes = str.split('/');
+          if (partes.length === 3) {
+              const [dia, mes, ano] = partes;
+              return new Date(ano, parseInt(mes) - 1, dia);
+          }
+          return new Date(str);
+        };
+        return converterData(b.abertura) - converterData(a.abertura);
+      });
+
+      // 4. Atualiza o estado
+      setDemandasReais(listaFinal);
+      console.log("Sucesso! Tabela populada com", listaFinal.length, "demandas.");
+
+    } catch (error) {
+      console.error("ERRO CRÍTICO:", error);
+    }
+  }
+
+  carregarDados();
+}, []);
 
   const getValor = (texto, campo = 'estado') => {
     if (texto === 'Total') return demandasReais.length;
     return demandasReais.filter(d => {
-      const valor = d && d[campo] ? String(d[campo]).toLowerCase() : '';
-      return valor.includes(texto.toLowerCase());
+      const valor = d && d[campo] ? String(d[campo]).trim().toLowerCase() : '';
+      return valor === texto.toLowerCase();
     }).length;
   };
 
   const categorias = [
     { titulo: 'Total de demandas', valor: getValor('Total'), cor: 'cinza' },
-    { titulo: 'Atrasados', valor: getValor('atrasado', 'situacao'), cor: 'vermelho' },
+    { titulo: 'Atrasado', valor: getValor('atrasado', 'situacao'), cor: 'vermelho' },
     { titulo: 'Sem análise', valor: getValor('sem análise', 'situacao'), cor: 'azul-claro' },
-    { titulo: 'Aguardando entrega', valor: getValor('aguardando entrega', 'situacao'), cor: 'creme' },
-    { titulo: 'Sem previsão', valor: getValor('aguardando previsao', 'situacao'), cor: 'indigo' },
-    { titulo: 'Aguardando Celepar testar', valor: getValor('celepar testar', 'situacao'), cor: 'ambar' },
-    { titulo: 'Aguardando Cliente', valor: getValor('cliente homologar', 'situacao'), cor: 'roxo' },
-    { titulo: 'Finalizado', valor: getValor('finalizado', 'situacao'), cor: 'verde-escuro' },
-    { titulo: 'Finalizado com pendências', valor: getValor('pendências', 'situacao'), cor: 'rosa' },
+    { titulo: 'Aguardando entrega', valor: getValor('aguardando entrega digidata (no prazo)', 'situacao'), cor: 'creme' },
+    { titulo: 'Sem previsão', valor: getValor('Aguardando novo prazo e pacote Digidata', 'situacao'), cor: 'indigo' },
+    { titulo: 'Aguardando Celepar testar', valor: getValor('aguardando celepar testar', 'situacao'), cor: 'ambar' },
+    { titulo: 'Aguardando Cliente', valor: getValor('aguardando cliente homologar', 'situacao'), cor: 'roxo' },
+    { titulo: 'Finalizado', valor: getValor('resolvido', 'estado'), cor: 'verde-escuro' },
+//    { titulo: 'Finalizado com pendências', valor: getValor('pendências', 'situacao'), cor: 'rosa' },
+    { 
+      titulo: 'Finalizado com pendências', 
+      valor: getValor('resolvido mas aguarda homologação do cliente', 'situacao') + 
+            getValor('resolvido com pendência de pf', 'situacao'), 
+      cor: 'rosa' 
+    },
   ];
 
   const demandasFiltradas = demandasReais.filter(item => {
-    if (filtroAtivo === 'Total de demandas') return true;
+    if (filtroAtivo === 'Total de demandas') return true;    
     
     // Mapeamento para garantir que o clique no card use o mesmo termo de busca da função getValor
     const deParaFiltros = {
-      'Atrasados': { campo: 'situacao', termo: 'atrasado' },      
+      'Atrasado': { campo: 'situacao', termo: 'atrasado' },      
       'Sem análise': { campo: 'situacao', termo: 'sem análise' },
-      'Aguardando entrega': { campo: 'situacao', termo: 'aguardando entrega' },
-      'Aguardando nova previsao': { campo: 'situacao', termo: 'aguardando nova previsao' },
-      'Celepar testar': { campo: 'situacao', termo: 'celepar testar' },
-      'Cliente homologar': { campo: 'situacao', termo: 'cliente homologar' },
-      'Finalizado': { campo: 'situacao', termo: 'finalizado' },
-      'Com pendencias': { campo: 'situacao', termo: 'pendências' }
+      'Aguardando entrega': { campo: 'situacao', termo: 'aguardando entrega digidata (no prazo)' },
+      'Sem previsão': { campo: 'situacao', termo: 'aguardando novo prazo e pacote Digidata' },
+      'Aguardando Celepar testar': { campo: 'situacao', termo: 'aguardando celepar testar' },
+      'Aguardando Cliente': { campo: 'situacao', termo: 'aguardando cliente homologar' },
+      'Finalizado': { campo: 'estado', termo: 'resolvido' },
+      'Finalizado com pendências': { 
+        campo: 'situacao',        
+        termos: [
+          'resolvido mas aguarda homologação do cliente', 
+          'resolvido com pendencia de pf',
+           'resolvido com pendência de pf' 
+          ]
+      },
     };
 
     const config = deParaFiltros[filtroAtivo] || { campo: 'estado', termo: filtroAtivo.toLowerCase() };
     const valorItem = item[config.campo] ? String(item[config.campo]).toLowerCase() : '';
     
-    return valorItem.includes(config.termo);
+    // Se for o card de pendências (que tem o array de termos)
+    if (config.termos) {
+      return config.termos.some(t => t.toLowerCase() === valorItem);
+    }
+
+    //return valorItem.includes(config.termo);
+    return valorItem === (config.termo ? config.termo.toLowerCase() : '');
   });
 
   const formatarData = (dataStr) => {
@@ -138,8 +247,7 @@ export default function Dashboard() {
                   </tr>
                 ))
               ) : (
-                <tr>
-                  {/* Ajustado colSpan para 10 para cobrir todas as colunas da tabela */}
+                <tr>                  
                   <td colSpan={10} style={{textAlign: 'center', padding: '40px', color: '#666'}}>
                     Nenhuma demanda encontrada para o filtro: <strong>{filtroAtivo}</strong>
                   </td>

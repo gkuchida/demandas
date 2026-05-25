@@ -3,7 +3,7 @@
 
 .main-layout { 
     flex: 1; display: flex; padding: 30px; gap: 30px; 
-    margin-left: 80px; /* Recuo para não bater na sidebar */
+    margin-left: 80px; 
 }
 
 .coluna-cadastro { flex: 2.5; }

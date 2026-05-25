@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { Search, FileSearch, ClipboardList, Activity, CheckCircle2, Clock, CalendarCheck, CreditCard } from 'lucide-react';
-import { useSearchParams } from 'next/navigation'; // Importação essencial
+import { useSearchParams } from 'next/navigation'; 
 import './estilo.css';
 
 export default function VisualizarDemanda() {
@@ -46,14 +46,28 @@ export default function VisualizarDemanda() {
     e.preventDefault();
     if (!pdsBusca) return alert("Digite o número da PDS");
     
-    const chave = `demanda_${pdsBusca}`;
-    if (!localStorage.getItem(chave)) {
+    // 1. Pega todas as chaves do localStorage
+    const todasAsChaves = Object.keys(localStorage);
+    
+    // 2. Procura uma chave que comece com 'demanda_' e contenha o que foi digitado
+    const chaveEncontrada = todasAsChaves.find(chave => 
+        chave.startsWith("demanda_") && 
+        chave.toLowerCase().includes(pdsBusca.toLowerCase())
+    );
+
+    // 3. Se não encontrou nenhuma chave que combine
+    if (!chaveEncontrada) {
         alert("PDS não encontrado!");
         setPesquisado(false);
         return;
     }
-    realizarBusca(pdsBusca);
-  };
+
+    // 4. Se encontrou, extraímos o ID real da chave encontrada     
+    const idReal = chaveEncontrada.replace("demanda_", "");
+    
+    // 5. Passa o ID exato para a função que realiza a busca
+    realizarBusca(idReal);
+};
 
   const dadosGerais = historico.length > 0 ? historico[historico.length - 1] : null;
 
@@ -69,7 +83,8 @@ export default function VisualizarDemanda() {
     if (partes.length !== 3) return dataStr;
     return `${partes[2]}/${partes[1]}/${partes[0]}`;
   };
-
+{/*
+  
   const getUltimaAlteracao = (row, index, array) => {
     if (index === 0) return "Cadastro inicial do PDS";
   
@@ -133,7 +148,33 @@ export default function VisualizarDemanda() {
     const ultimaMudanca = mudancas.pop();
     return `Alterou ${mudancas.join(", ")} e ${ultimaMudanca}`;
   };
+*/}
+const getUltimaAlteracao = (row) => {  
+  const situacao = row.situacao && row.situacao !== "-" ? row.situacao : "";
+  const obs = row.observacao && row.observacao !== "-" ? row.observacao : "";
 
+  // Se tiver situação e observação, junta as duas
+  if (situacao && obs) return `${situacao.toUpperCase()} - ${obs}`;
+  if (situacao) return situacao.toUpperCase();
+  if (obs) return obs;
+  
+  return "Atualização de registo via planilha";
+};
+
+  const nomesCampos = {
+    situacao: "a Situação",
+    previsao: "a Previsão",
+    responsavel: "o Analista",
+    observacao: "a Observação",
+    pf: "os PFs",
+    testes: "o campo Testado",
+    estado: "o Status",
+    sgat: "a OS SGAT",
+    entrega: "a Entrega",
+    faturado: "o Faturamento",
+    analisado: "a Análise"
+  };
+  
   // Função para mapear o texto da situação para uma classe CSS
   const getClasseSituacao = (situacao) => {
     const s = situacao?.toLowerCase() || '';
@@ -170,16 +211,15 @@ export default function VisualizarDemanda() {
             <p>Busque uma PDS para ver os detalhes e fluxo do processo.</p>
           </div>
         ) : (
-          <div className="conteudo-visualizacao">
-            
+          <div className="conteudo-visualizacao">            
             <div className="header-info">
               <div className="main-title">
-                <h1>PDS {dadosGerais?.pdsdigidata || pdsBusca}</h1>
+                
                 <p>{dadosGerais?.cliente?.toUpperCase()} • OS {dadosGerais?.sgat || dadosGerais?.ossgat || '-'}</p>
                 <p style={{ fontSize: '12px', color: '#666' }}>
                   Última atualização por: <strong>{dadosGerais?.alteradoPor || dadosGerais?.criadoPor || '-'}</strong>
                 </p>
-                </div>                
+              </div>                
                 
                 <div className={`status-centralizado ${getClasseSituacao(dadosGerais?.situacao)}`}>
                   <p>{dadosGerais?.situacao?.toUpperCase()}</p>
@@ -190,6 +230,7 @@ export default function VisualizarDemanda() {
                 <p>{getStatusBadge(dadosGerais?.estado)}</p>
               </div>
             </div>
+            <h2>PDS {dadosGerais?.pdsdigidata || pdsBusca}</h2>
 
             <div className="stepper-container">
               <div className={`step ${dadosGerais?.abertura || dadosGerais?.pdsabertoem ? 'active' : ''}`}>
@@ -261,27 +302,49 @@ export default function VisualizarDemanda() {
               </div>
 
               <div className="card-minimal">
-                <h3><Activity size={18} /> Log de Evolução</h3>
-                <div className="timeline-list">
-                  {[...historico].reverse().map((row, index) => {
-                    const idxOriginal = historico.length - 1 - index;
-                    const descricao = getUltimaAlteracao(row, idxOriginal, historico);
-                    const autor = row.alteradoPor || row.criadoPor || 'Sistema';
+
+              <h3><Activity size={18} /> Log de Evolução</h3>
+              <div className="timeline-list">
+                {historico.length > 0 ? (
+                  // .reverse() para mostrar a linha mais recente da planilha no topo
+                  [...historico].reverse().map((row, index) => {
+                    const descricao = getUltimaAlteracao(row);
+                    const autor = row.responsavel && row.responsavel !== "-" ? row.responsavel : "Sistema";
+                    
+                    //A data de análise da planilha ou a data em que foi importada
+                    const dataExibicao = row.analisado !== "-" ? row.analisado : row.dataImportacao;
 
                     return (
-                      <div className="timeline-item" key={index}>
+                      <div className="timeline-item" key={index} style={{ marginBottom: '15px', borderLeft: '2px solid #e2e8f0', paddingLeft: '15px' }}>
                         <div className="timeline-content">
-                          <span className="time-date">{row.dataRegistro || 'Sem data'}</span>
-                          <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#2563eb' }}>
-                            Usuário(a): {autor}
+                          <span className="time-date" style={{ fontSize: '11px', color: '#64748b' }}>
+                            {dataExibicao || 'Sem data'}
                           </span>
-                          <p className="time-desc">{descricao}</p>
+                          
+                          <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#2563eb', display: 'block' }}>
+                            Analista: {autor}
+                          </span>
+
+                          <p className="time-desc" style={{ marginTop: '5px', fontSize: '13px' }}>
+                            {descricao}
+                          </p>
+                          
+                          {/* Mostra o Estado/Status que estava nessa linha da planilha 
+                          <div style={{ marginTop: '4px' }}>
+                            <span className={`badge badge-cinza`} style={{ fontSize: '12px', padding: '2px 6px'}}>
+                              Estado: {row.estado}
+                            </span>
+                          </div>
+                          */}
                         </div>
                       </div>
                     );
-                  })}
-                </div>
+                  })
+                ) : (
+                  <p>Nenhum histórico encontrado para esta PDS.</p>
+                )}
               </div>
+            </div>
             </div>
 
           </div>

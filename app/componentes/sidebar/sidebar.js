@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { 
-  UserCircle, PlusCircle, RefreshCw, ScanEye, 
+  UserCircle, PlusCircle, RefreshCw, ScanEye, FileUp,
   LogOut, Home, ClipboardList, FileBarChart2, Trash2 
 } from 'lucide-react';
 import { SidebarItem } from './sidebaritem';
@@ -12,23 +12,18 @@ export default function Sidebar() {
   const [estaLogado, setEstaLogado] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    // Essa função roda assim que a página carrega
+  useEffect(() => {    
     const usuario = localStorage.getItem('usuario_logado');
-    setEstaLogado(!!usuario); // Se 'usuario' for null, vira false. Se tiver texto, vira true.
+    setEstaLogado(!!usuario);
   }, []);
 
   return (
     <aside className="sidebar-container">
       <div className="sidebar-top">
-        <SidebarItem icon={Home} href="/dashboard" label="Início" />
-
-        {/* LOGICA CONDICIONAL */}
-        {!estaLogado ? (
-          // Se NÃO está logado, mostra o botão de Login
+        <SidebarItem icon={Home} href="/dashboard" label="Início" />        
+        {!estaLogado ? (          
           <SidebarItem icon={UserCircle} href="/usuario" label="Login" />
-        ) : (
-          // Se ESTÁ logado, mostra o restante
+        ) : (          
           <>
             <SidebarItem icon={PlusCircle} href="/cadastro" label="Cadastrar" />
             <SidebarItem icon={RefreshCw} href="/atualizar" label="Atualizar" />        
@@ -39,6 +34,7 @@ export default function Sidebar() {
             <div onClick={() => { localStorage.removeItem('usuario_logado'); window.location.reload(); }}>
                <SidebarItem icon={LogOut} href="#" label="Sair" />
             </div>
+            <SidebarItem icon={FileUp} href="/importador" label="Importar dados" />
           </>
         )}
       </div>

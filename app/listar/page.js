@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import './estilo.css';
+import Dadosdemandas from '../dados.json';
 
 export default function VerTudo() {
   const [demandas, setDemandas] = useState([]);
@@ -13,7 +14,9 @@ export default function VerTudo() {
   useEffect(() => {
     const listagem = [];
     for (let i = 0; i < localStorage.length; i++) {
+    
       const chave = localStorage.key(i);
+      
       if (chave && chave.startsWith('demanda_')) {
         try {
           const dados = JSON.parse(localStorage.getItem(chave));
@@ -24,16 +27,45 @@ export default function VerTudo() {
         }
       }
     }
-    listagem.sort((a, b) => (b.pdsdigidata || 0) - (a.pdsdigidata || 0));
+    listagem.sort((a, b) => {
+      const converterData = (item) => {        
+      const dataStr = item.abertura || item.pdsabertoem;
+        
+        if (!dataStr || dataStr === '-' || dataStr === '--') return new Date(0);
+        
+        if (dataStr.includes('/')) {
+          const [dia, mes, ano] = dataStr.split('/');
+          return new Date(ano, mes - 1, dia);
+        }
+        
+        const dataIso = new Date(dataStr);
+        return isNaN(dataIso.getTime()) ? new Date(0) : dataIso;
+      };
+
+      // Ordena do mais recente (B) para o mais antigo (A)
+      return converterData(b) - converterData(a);
+    });
+    // ------------------------------------------
+
     setDemandas(listagem);
   }, []);
 
-  const filtradas = demandas.filter(d => 
-    d.pdsdigidata?.toString().includes(busca) || 
-    d.cliente?.toLowerCase().includes(busca.toLowerCase()) ||
-    d.responsavel?.toLowerCase().includes(busca.toLowerCase()) ||
-    d.estado?.toLowerCase().includes(busca.toLowerCase())
-  );
+  // Filtro: busca por pedaços em qualquer um desses campos
+  const filtradas = demandas.filter(d => {
+  const termo = busca.toLowerCase();
+    
+    return (
+      // Busca no PDS (converte para string e busca o pedaço)
+      d.pdsdigidata?.toString().toLowerCase().includes(termo) || 
+      
+      // Busca nos demais campos
+      d.cliente?.toLowerCase().includes(termo) ||
+      d.responsavel?.toLowerCase().includes(termo) ||
+      d.estado?.toLowerCase().includes(termo) ||
+      d.situacao?.toLowerCase().includes(termo) ||
+      d.observacao?.toLowerCase().includes(termo)    
+    );
+  });
 
   const formatarData = (dataStr) => {
     if (!dataStr || dataStr === '-') return '-';
@@ -84,7 +116,7 @@ export default function VerTudo() {
                   className="linha-clicavel" 
                   onClick={() => router.push(`/visualizar?pds=${d.pdsdigidata}`)}
                 >
-                  <td className="col-pds">#{d.pdsdigidata}</td>
+                  <td className="col-pds">{d.pdsdigidata}</td>
                   <td className="font-semibold">{d.cliente?.toUpperCase() || '-'}</td>                  
                   <td>{d.responsavel || '-'}</td>
                   <td>{formatarData(d.abertura || d.pdsabertoem || '-')}</td>               

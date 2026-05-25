@@ -97,7 +97,7 @@
     color: black;
   }
 
-  /* Estado Ativo (Borda azul ao clicar) */
+  /* Estado Ativo*/
   .card-filtro.active {
       outline: 2px solid #4299E1;
       box-shadow: 0 0 10px rgba(66, 153, 225, 0.5);
