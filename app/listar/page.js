@@ -1,149 +1,391 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Search } from 'lucide-react';
+import { Search, X, Loader2, ArrowUpDown, Pencil } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import Sidebar from '../componentes/sidebar/sidebar';
 import './estilo.css';
-import Dadosdemandas from '../dados.json';
 
-export default function VerTudo() {
-  const [demandas, setDemandas] = useState([]);
-  const [busca, setBusca] = useState('');
+export default function Listar() {
   const router = useRouter();
+  const [demandasReais, setDemandasReais] = useState([]);
+  const [busca, setBusca] = useState(''); 
+  const [loading, setLoading] = useState(true);
+  const [itemSelecionado, setItemSelecionado] = useState(null);  
+  const [ordenacao, setOrdenacao] = useState({ campo: 'todos', direcao: 'desc' });
+  
+  // Estado para verificar se o usuário logado tem permissão de edição
+  const [podeEditar, setPodeEditar] = useState(false);
 
+  // Carrega as permissões do localStorage de forma segura no Client
   useEffect(() => {
-    const listagem = [];
-    for (let i = 0; i < localStorage.length; i++) {
-    
-      const chave = localStorage.key(i);
-      
-      if (chave && chave.startsWith('demanda_')) {
-        try {
-          const dados = JSON.parse(localStorage.getItem(chave));
-          const ultima = Array.isArray(dados) ? dados[dados.length - 1] : dados;
-          if (ultima) listagem.push(ultima);
-        } catch (e) {
-          console.error("Erro ao ler PDS:", chave);
-        }
-      }
-    }
-    listagem.sort((a, b) => {
-      const converterData = (item) => {        
-      const dataStr = item.abertura || item.pdsabertoem;
-        
-        if (!dataStr || dataStr === '-' || dataStr === '--') return new Date(0);
-        
-        if (dataStr.includes('/')) {
-          const [dia, mes, ano] = dataStr.split('/');
-          return new Date(ano, mes - 1, dia);
-        }
-        
-        const dataIso = new Date(dataStr);
-        return isNaN(dataIso.getTime()) ? new Date(0) : dataIso;
-      };
-
-      // Ordena do mais recente (B) para o mais antigo (A)
-      return converterData(b) - converterData(a);
-    });
-    // ------------------------------------------
-
-    setDemandas(listagem);
+    const permissao = localStorage.getItem('permite_editar');
+    setPodeEditar(permissao === 'true');
   }, []);
 
-  // Filtro: busca por pedaços em qualquer um desses campos
-  const filtradas = demandas.filter(d => {
-  const termo = busca.toLowerCase();
-    
+  useEffect(() => {
+    const carregarDadosDoBanco = async () => {
+      setLoading(true);
+      try {
+        const resposta = await fetch('http://10.15.22.19:2000/');
+        if (!resposta.ok) throw new Error(`Erro na API: ${resposta.status}`);
+
+        const dadosDoBanco = await resposta.json();
+
+        if (Array.isArray(dadosDoBanco)) {
+          const dadosNormalizados = dadosDoBanco.map(item => {
+            const itemFormatado = {};
+            for (let chave in item) {
+              itemFormatado[chave.toLowerCase()] = item[chave];
+            }
+            return itemFormatado;
+          });
+
+          setDemandasReais(dadosNormalizados);
+        }
+      } catch (erro) {
+        console.error("Erro ao carregar dados do banco:", erro);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    carregarDadosDoBanco();
+  }, []);
+
+  // 👇 CORRIGIDO: Nome alterado de obtenerClasseBadge para obterClasseBadge para matar o erro do print!
+  const obterClasseBadge = (situacao) => {
+    const texto = String(situacao || '').toLowerCase();
+  
+    // 1. Verificações específicas primeiro
+    if (texto.includes('sem prazo') || texto.includes('novo prazo')) return 'semprazo';
+    if (texto.includes('sem analise') || texto.includes('sem análise')) return 'semanalise';
+    if (texto.includes('homologa')) return 'homologacao';
+    if (texto.includes('atrasado')) return 'atrasado';
+    if (texto.includes('resolvido')) return 'resolvido';
+    if (texto.includes('aguardando celepar testar')) return 'semteste';
+  
+    // 2. Verificação genérica por último
+    if (texto.includes('novo')) return 'novo';
+  
+    // 3. Caso não caia em nenhuma das opções acima
+    return 'padrao';
+  };
+
+  const formatarData = (dataStr) => {
+    if (!dataStr || dataStr === '--' || dataStr === '-') return '--';
+    if (dataStr.includes('/')) return dataStr.split('T')[0];
+
+    if (dataStr.includes('-')) {
+      const apenasData = dataStr.split('T')[0];
+      const partes = apenasData.split('-');
+      if (partes.length === 3) {
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+      }
+    }
+    return dataStr;
+  };
+
+  const mudarOrdenacao = (campo) => {
+    setOrdenacao(prev => {
+      if (prev.campo === campo) {
+        return { campo, direcao: prev.direcao === 'desc' ? 'asc' : 'desc' };
+      }
+      return { campo, direcao: 'desc' };
+    });
+  };
+
+  // 1. APLICA O FILTRO DE BUSCA
+  const filtradas = demandasReais.filter(item => {
+    const termo = busca.toLowerCase().trim();
+    if (!termo) return true;
+
     return (
-      // Busca no PDS (converte para string e busca o pedaço)
-      d.pdsdigidata?.toString().toLowerCase().includes(termo) || 
-      
-      // Busca nos demais campos
-      d.cliente?.toLowerCase().includes(termo) ||
-      d.responsavel?.toLowerCase().includes(termo) ||
-      d.estado?.toLowerCase().includes(termo) ||
-      d.situacao?.toLowerCase().includes(termo) ||
-      d.observacao?.toLowerCase().includes(termo)    
+      String(item.pdsdigidata || '').toLowerCase().includes(termo) ||
+      String(item.cliente || '').toLowerCase().includes(termo) ||
+      String(item.responsavel || '').toLowerCase().includes(termo) ||
+      String(item.estado || '').toLowerCase().includes(termo) ||
+      String(item.situacao || '').toLowerCase().includes(termo) ||
+      String(item.observacao || '').toLowerCase().includes(termo)
     );
   });
 
-  const formatarData = (dataStr) => {
-    if (!dataStr || dataStr === '-') return '-';
-    return dataStr.includes('-') ? dataStr.split('-').reverse().join('/') : dataStr;
-  };
+  // 2. APLICA A ORDENAÇÃO DINÂMICA
+  const filtradasETestadas = [...filtradas].sort((a, b) => {
+    let valorA = '';
+    let valorB = '';
+
+    switch (ordenacao.campo) {
+      case 'todos':
+        valorA = parseInt(a.id, 10) || 0;
+        valorB = parseInt(b.id, 10) || 0;
+        break;
+      case 'pds':
+        valorA = String(a.pdsdigidata || '').trim();
+        valorB = String(b.pdsdigidata || '').trim();
+        break;
+      case 'situacao':
+        valorA = String(a.situacao || '').trim();
+        valorB = String(b.situacao || '').trim();
+        break;
+     
+      default:
+        valorA = String(a.pdsdigidata || '').trim();
+        valorB = String(b.pdsdigidata || '').trim();
+    }
+
+    if (typeof valorA === 'number' && typeof valorB === 'number') {
+      return ordenacao.direcao === 'asc' ? valorA - valorB : valorB - valorA;
+    }
+
+    if (ordenacao.direcao === 'asc') {
+      return valorA.localeCompare(valorB, undefined, { numeric: true, sensitivity: 'base' });
+    } else {
+      return valorB.localeCompare(valorA, undefined, { numeric: true, sensitivity: 'base' });
+    }
+  });
 
   return (
-    <div className="lista-wrapper">
-      <div className="lista-header">
-        <div className="titulo-secao">
-          <h1>Todas as Demandas</h1>
-          <span className="badge-count">{filtradas.length} itens</span>
-        </div>
-        
-        <div className="barra-acoes">
-          <div className="input-busca">
-            <Search size={16} />
-            <input 
-              placeholder="Buscar por PDS, Cliente, Analista ou Status..." 
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-            />
+    <div style={{ display: 'flex' }}>
+      <Sidebar />
+      
+      <main className="lista-wrapper">
+        <header className="lista-header" style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          width: '100%', 
+          marginBottom: '20px', 
+          boxSizing: 'border-box' 
+        }}>
+          
+          <div className="titulo-secao" style={{ flexShrink: 0 }}>
+            <h1 style={{ margin: 0, lineHeight: '1.2' }}>Todas as demandas</h1>
+            <span style={{ fontSize: '12px', color: '#64748b', display: 'block', marginTop: '4px' }}>
+              {busca.trim() !== "" 
+                ? `${filtradasETestadas.length} de ${demandasReais.length} filtrados` 
+                : `${demandasReais.length} itens listados`
+              }
+            </span>
           </div>
-        </div>
-      </div>
+          
+          <div style={{ margin: '0 auto', flexShrink: 0 }}>
+            <div className="select-ordenacao-container" style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              background: '#f1f5f9', 
+              padding: '0 8px', 
+              borderRadius: '8px', 
+              border: '1px solid #cbd5e1', 
+              width: '290px', 
+              boxSizing: 'border-box', 
+              height: '40px' 
+            }}>
+              <ArrowUpDown size={14} style={{ color: '#64748b', marginRight: '4px', flexShrink: 0 }} />
+              <select 
+                value={ordenacao.campo}
+                onChange={(e) => mudarOrdenacao(e.target.value)}
+                style={{ 
+                  background: 'transparent', 
+                  border: 'none', 
+                  padding: '0 4px', 
+                  fontSize: '13px', 
+                  fontWeight: '500', 
+                  color: '#334155', 
+                  outline: 'none', 
+                  cursor: 'pointer', 
+                  flexGrow: 1 
+                }}
+              >
+                <option value="todos">Mostrar todos (Padrão)</option>
+                <option value="pds">Ordenar por: PDS</option>
+                <option value="situacao">Ordenar por: Situação</option>                
+              </select>
+              
+              <button 
+                onClick={() => setOrdenacao(prev => ({ ...prev, direcao: prev.direcao === 'desc' ? 'asc' : 'desc' }))}
+                style={{ 
+                  background: '#ffffff', 
+                  border: '1px solid #e2e8f0', 
+                  borderRadius: '4px', 
+                  fontSize: '10px', 
+                  fontWeight: '700', 
+                  padding: '4px 6px', 
+                  cursor: 'pointer', 
+                  color: '#475569', 
+                  flexShrink: 0, 
+                  minWidth: '46px' 
+                }}
+                title="Inverter direção da ordenação"
+              >
+                {ordenacao.direcao.toUpperCase()}
+              </button>
+            </div>
+          </div>
 
-      <div className="tabela-container">
-        <table className="tabela-limpa">
-          <thead>
-            <tr>
-              <th className="col-pds">PDS</th>
-              <th>Cliente</th>
-              <th>Analista</th>
-              <th>Aberto</th>
-              <th>Estado</th>
-              <th>Previsão</th>
-              <th>Situação</th>             
-              <th className="text-center">PFs</th>
-              <th>SGAT</th>
-              <th>Última Obs</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtradas.length > 0 ? (
-              filtradas.map((d, i) => (
-                <tr 
-                  key={i} 
-                  className="linha-clicavel" 
-                  onClick={() => router.push(`/visualizar?pds=${d.pdsdigidata}`)}
-                >
-                  <td className="col-pds">{d.pdsdigidata}</td>
-                  <td className="font-semibold">{d.cliente?.toUpperCase() || '-'}</td>                  
-                  <td>{d.responsavel || '-'}</td>
-                  <td>{formatarData(d.abertura || d.pdsabertoem || '-')}</td>               
-                  <td>
-                    <span className={`status-tag ${d.estado?.toLowerCase().replace(/\s/g, '-')}`}>
-                      {d.estado}
+          <div style={{ marginRight: '40px', flexShrink: 0 }}>
+            <div className="input-busca" style={{ 
+              margin: 0, 
+              width: '320px', 
+              display: 'flex', 
+              alignItems: 'center', 
+              height: '40px', 
+              boxSizing: 'border-box' 
+            }}>
+              <Search size={16} style={{ color: '#64748b' }} />
+              <input 
+                type="text"
+                placeholder="Buscar por PDS, Cliente, Analista..." 
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                disabled={loading}
+                style={{ 
+                  width: '100%', 
+                  border: 'none', 
+                  outline: 'none', 
+                  background: 'transparent', 
+                  paddingLeft: '8px' 
+                }}
+              />
+            </div>
+          </div>
+
+        </header>
+
+        <div className="painel-split">
+          
+          {/* LADO ESQUERDO: Painel de Listagem */}
+          <section className="tabela-container-master">
+            <div className="lista-colunas-header">
+              <span>PDS Mantis</span>
+              <span style={{ textAlign: 'right' }}> Situação</span>
+            </div>
+
+            <div className="scroll-cards-container">
+              {loading ? (
+                <div style={{ textAlgin: 'center', padding: '40px', color: '#64748b' }}>
+                  <Loader2 className="animate-spin" size={24} style={{ margin: '0 auto 10px auto', color: '#2563eb' }} />
+                  <p style={{ fontSize: '13px' }}>Carregando demandas...</p>
+                </div>
+              ) : filtradasETestadas.length > 0 ? (
+                filtradasETestadas.map((item) => {
+                  const estaAtivo = itemSelecionado?.anotacao_id === item.anotacao_id;
+                  return (
+                    <div 
+                      key={item.anotacao_id}
+                      className={`card-demanda ${estaAtivo ? 'linha-ativa' : ''}`}
+                      onClick={() => setItemSelecionado(item)}
+                    >
+                      <div className="card-demanda-nome">
+                        {item.pdsdigidata}
+                      </div>
+                      <div className="card-demanda-footer">                                              
+                        <span className={`badge-situacao ${obterClasseBadge(item.situacao)}`}>
+                          {item.situacao || 'Sem situação'}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <p style={{ textAlign: 'center', padding: '20px', color: '#64748b', fontSize: '13px' }}>
+                  Nenhuma demanda localizada.
+                </p>
+              )}
+            </div>
+          </section>
+
+          {/* LADO DIREITO: Detalhes */}
+          {itemSelecionado && (
+            <aside className="painel-detalhes">
+              <div className="detalhes-header">
+                <h2>Detalhes da Demanda</h2>
+                
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  
+                  {/* Trava aplicada: O botão do Lápis só renderiza se for a Glaucia */}
+                  {podeEditar && (
+                    <button 
+                      className="btn-fechar-detalhe" 
+                      onClick={() => router.push(`/atualizar?pds=${itemSelecionado.pdsdigidata}`)}
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563eb' }}
+                      title="Atualizar Demanda"
+                    >
+                      <Pencil size={18} />
+                    </button>
+                  )}
+
+                  <button className="btn-fechar-detalhe" onClick={() => setItemSelecionado(null)}>
+                    <X size={20} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="detalhes-conteudo-lista">
+                <div className="detalhes-item">
+                  <label>Nome da Demanda (PDS)</label>
+                  <div style={{ fontSize: '15px', fontWeight: '700', color: '#1e293b', lineHeight: '1.4' }}>
+                    {itemSelecionado.pdsdigidata}
+                  </div>
+                </div>
+
+                <div className="detalhes-item">
+                  <label>Situação</label>
+                  <div>
+                    <span className={`badge-situacao ${obterClasseBadge(itemSelecionado.situacao)}`} style={{ fontSize: '12px', padding: '5px 14px' }}>
+                      {itemSelecionado.situacao}
                     </span>
-                  </td>                 
-                  <td>{formatarData(d.previsao || d.previsaoentrega)}</td>
-                  <td>{d.situacao || '-'}</td>
-                  <td className="text-center">{d.pf || d.pfs || '0'}</td>
-                  <td>{d.sgat || d.ossgat || '-'}</td>
-                  <td className="col-obs" title={d.observacao}>
-                    {d.observacao || '-'}
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="10" className="text-center" style={{padding: '40px', color: '#64748b'}}>
-                  Nenhuma demanda encontrada.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+                  </div>
+                </div>
+
+                <div className="detalhes-linha-grid">
+                  <div className="detalhes-item">
+                    <label>Estado</label>
+                    <span>{itemSelecionado.estado || '-'}</span>
+                  </div>
+                  <div className="detalhes-item">
+                    <label>Data de Abertura</label>
+                    <span>{formatarData(itemSelecionado.abertura || itemSelecionado.pdsabertoem || '-')}</span>
+                  </div>
+                </div>
+
+                <div className="detalhes-linha-grid">
+                  <div className="detalhes-item">
+                    <label>Responsável</label>
+                    <span>{itemSelecionado.responsavel || '-'}</span>
+                  </div>
+                  <div className="detalhes-item">
+                    <label>Quantidade de Testes</label>
+                    <span>{itemSelecionado.testes || 0}</span>
+                  </div>
+                </div>
+
+                <div className="detalhes-linha-grid">
+                  <div className="detalhes-item">
+                    <label>PF (Pontos de Função)</label>
+                    <span style={{ fontWeight: '600' }}>{itemSelecionado.pf || itemSelecionado.pfs || '0'}</span>
+                  </div>
+                  <div className="detalhes-item">
+                    <label>OS SGAT</label>
+                    <div>
+                      <span className="detalhes-os-tag">
+                        {itemSelecionado.sgat || itemSelecionado.ossgat || '-'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="detalhes-item">
+                  <label>Observação</label>
+                  <div className="obs-container">
+                    {itemSelecionado.observacao || 'Nenhuma observação registrada.'}
+                  </div>
+                </div>
+              </div>
+            </aside>
+          )}
+
+        </div>
+      </main>
     </div>
   );
 }

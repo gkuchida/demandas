@@ -1,0 +1,264 @@
+/* Layout Geral */
+.lista-wrapper {
+  flex: 1;
+  padding: 30px;
+  background-color: #f8fafc;
+  height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden; 
+  margin-left: 100px;
+}
+
+/* Header */
+.lista-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.titulo-secao h1 {
+  font-size: 24px;
+  color: #0f172a;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Barra de Busca */
+.input-busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 4px 14px;
+  width: 600px;
+}
+
+.input-busca input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+  color: #334155;
+}
+
+/* Estrutura Split */
+.painel-split {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  height: calc(100vh - 140px);
+  align-items: flex-start;
+}
+
+/* LADO ESQUERDO: Estrutura container (40%) */
+.tabela-container-master {
+  flex: 0 0 40%;
+  width: 40%;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* Estilo do novo cabeçalho das colunas da esquerda */
+.lista-colunas-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 8px 10px 4px;
+  border-bottom: 2px solid #e2e8f0;
+  margin-bottom: 12px;
+}
+
+.lista-colunas-header span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex: 1;
+}
+
+/* Sub-container que vai controlar o scroll de forma limpa */
+.scroll-cards-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;   /* Scroll vertical ativo */
+  overflow-x: hidden;  /* Proibido scroll horizontal embaixo */
+  padding-right: 6px;
+  height: 100%;
+}
+
+/* Card de cada demanda */
+.card-demanda {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: all 0.2s ease;
+}
+
+.card-demanda:hover {
+  border-color: #cbd5e1;
+  background-color: #fafafa;
+}
+
+.card-demanda.linha-ativa {
+  border-color: #2563eb;
+  background-color: #eff6ff;
+}
+
+/* Linha 1 do card: Nome à esquerda */
+.card-demanda-nome {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  text-align: left;
+  line-height: 1.5;
+}
+
+/* Linha 2 do card: Situação à direita */
+.card-demanda-footer {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+/* Badges Coloridos */
+.badge-situacao {
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+  text-align: center;
+}
+
+.badge-situacao.novo { background-color: #e0f2fe; color: #0369a1; }
+.badge-situacao.atrasado { background-color: #fee2e2; color: #b91c1c; }
+.badge-situacao.resolvido { background-color: #dcfce7; color: #15803d; }
+.badge-situacao.homologacao { background-color: #fef9c3; color: #a16207; }
+.badge-situacao.padrao { background-color: #f1f5f9; color: #475569; }
+
+/* LADO DIREITO: Detalhes (60%) */
+.painel-detalhes {
+  flex: 1; 
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+  height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+/* Cabeçalho do Detalhe */
+.detalhes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 12px;
+}
+
+.detalhes-header h2 {
+  font-size: 18px;
+  color: #0f172a;
+  font-weight: 700;
+  margin: 0;
+}
+
+.btn-fechar-detalhe {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #64748b;
+  padding: 6px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-fechar-detalhe:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+/* Linhas Verticais */
+.detalhes-conteudo-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Grid Interno */
+.detalhes-linha-grid {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+}
+
+.detalhes-item {
+  flex: 1;
+}
+
+.detalhes-item label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 6px;
+  letter-spacing: 0.5px;
+}
+
+.detalhes-item span {
+  font-size: 14px;
+  color: #334155;
+  font-weight: 500;
+}
+
+.detalhes-os-tag {
+  padding: 6px 12px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  font-weight: 600;
+  color: #334155;
+  display: inline-block;
+}
+
+.obs-container {
+  background-color: #f8fafc;
+  padding: 14px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #334155;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+/* Customização Scroll */
+.scroll-cards-container::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-cards-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-cards-container::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}

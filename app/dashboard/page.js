@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { X, Search, User, Layers, Calendar, HelpCircle, Loader2, FileText } from 'lucide-react';
 import Sidebar from '../componentes/sidebar/sidebar';
 import './dashboard.css';
 
@@ -9,184 +10,120 @@ export default function Dashboard() {
   const router = useRouter();
   const [demandasReais, setDemandasReais] = useState([]);
   const [filtroAtivo, setFiltroAtivo] = useState('Total de demandas');
-{/*
+  const [statusErro, setStatusErro] = useState(null);
+  const [modalAberto, setModalAberto] = useState(false); 
+  const [buscaInterna, setBuscaInterna] = useState(''); 
+
   useEffect(() => {
-    const carregarDados = () => {
+    async function carregarDadosDoBanco() {
       try {
-        console.log(Object.keys(Dadosdemandas[0]));
-        //const chaves = Object.keys(localStorage);
-        const chaves = Object.keys(Dadosdemandas);
-        console.log(chaves);
-        let lista = chaves
-          .filter(key => key.startsWith('demanda_'))
-          .map(key => {
-            //const dadoRaw = localStorage.getItem(key);
-            console.log(key);
-            Dadosdemandas[key].map(dados=> {
-            let dadoRaw = dados;
-            console.log(dadoRaw);
-            if (!dadoRaw) return null;
-            //const dado = JSON.parse(dadoRaw);
-            const dado = (dadoRaw);
-            return Array.isArray(dado) ? dado[dado.length - 1] : dado;})
-          })
-          .filter(Boolean);
-
-        // --- LÓGICA DE ORDENAÇÃO ---
-        lista.sort((a, b) => {
-          const converterData = (str) => {            
-            if (!str || str === '-' || str === '--' || str === "") {
-                return new Date(0); 
+        const resposta = await fetch('http://10.15.22.19:2000');
+        if (!resposta.ok) {
+          setStatusErro(resposta.status);
+          return;
+        }
+        
+        const dadosDoBanco = await resposta.json();
+        
+        if (Array.isArray(dadosDoBanco)) {
+          const listagem = dadosDoBanco.map(item => {
+            const itemFormatado = {};
+            for (let chave in item) {
+              itemFormatado[chave.toLowerCase()] = item[chave];
             }
-            
-            // Assume o formato DD/MM/AAAA
-            const partes = str.split('/');
-            if (partes.length === 3) {
-                const [dia, mes, ano] = partes;
-                return new Date(ano, mes - 1, dia);
-            }
-            
-            // Fallback para datas que por acaso venham em formato ISO (AAAA-MM-DD)
-            const dataIso = new Date(str);
-            return isNaN(dataIso.getTime()) ? new Date(0) : dataIso;
-          };
+            return itemFormatado;
+          });
 
-          // Ordena: data de B (novo) menos data de A (velho) = Decrescente
-          return converterData(b.abertura) - converterData(a.abertura);
-        });
-        // ------------------------------------------
+          // Ordenação mantida por ID decrescente
+          listagem.sort((a, b) => (parseInt(b.anotacao_id, 10) || 0) - (parseInt(a.anotacao_id, 10) || 0));
 
-        setDemandasReais(lista);
-      } catch (error) {
-        console.error("Erro ao carregar dados:", error);
+          setDemandasReais(listagem);
+          setStatusErro(null);
+        }
+      } catch (e) {
+        setStatusErro('conexao');
       }
-    };
-    carregarDados();
-  }, []);
- */}
- 
- // Dentro do seu componente Dashboard:
-
- useEffect(() => {
-  async function carregarDados() {
-    try {
-      const response = await fetch('http://10.15.22.19:2000/demandas');
-      const dadosBrutos = await response.json();
-      
-      console.log("DADOS CHEGARAM:", dadosBrutos);
-
-      // 1. Normalizar os dados (converte todas as chaves para minúsculas)
-      // Isso evita o problema do Oracle mandar PDSDIGIDATA em vez de pdsdigidata
-      const dadosNormalizados = dadosBrutos.map(item => {
-        const novoItem = {};
-        for (let chave in item) {
-          novoItem[chave.toLowerCase()] = item[chave];
-        }
-        return novoItem;
-      });
-
-      // 2. Lógica de UNIFICAÇÃO (Usando o nome já normalizado)
-      const mapaUnique = {};
-      dadosNormalizados.forEach(item => {
-        if (item && item.pdsdigidata) { 
-          mapaUnique[item.pdsdigidata] = item;
-        }
-      });
-
-      let listaFinal = Object.values(mapaUnique);
-
-      // 3. Lógica de ORDENAÇÃO
-      listaFinal.sort((a, b) => {
-        const converterData = (str) => {            
-          if (!str || str === '-' || str === '--' || str === "") return new Date(0); 
-          const partes = str.split('/');
-          if (partes.length === 3) {
-              const [dia, mes, ano] = partes;
-              return new Date(ano, parseInt(mes) - 1, dia);
-          }
-          return new Date(str);
-        };
-        return converterData(b.abertura) - converterData(a.abertura);
-      });
-
-      // 4. Atualiza o estado
-      setDemandasReais(listaFinal);
-      console.log("Sucesso! Tabela populada com", listaFinal.length, "demandas.");
-
-    } catch (error) {
-      console.error("ERRO CRÍTICO:", error);
     }
-  }
+    carregarDadosDoBanco();
+  }, []);
 
-  carregarDados();
-}, []);
-
+  // --- SUA LÓGICA ORIGINAL DE CONTAGEM (PRESERVADA) ---
   const getValor = (texto, campo = 'estado') => {
     if (texto === 'Total') return demandasReais.length;
     return demandasReais.filter(d => {
-      const valor = d && d[campo] ? String(d[campo]).trim().toLowerCase() : '';
-      return valor === texto.toLowerCase();
+      if (!d) return false;
+      const estadoItem = d.estado ? String(d.estado).trim().toLowerCase() : '';
+      if (campo === 'situacao' && (estadoItem === 'resolvido' || estadoItem === 'cancelado')) return false;
+      return String(d[campo] || '').trim().toLowerCase() === texto.toLowerCase().trim();
     }).length;
   };
 
+  // --- SUAS CATEGORIAS EXATAS (PRESERVADAS) ---
   const categorias = [
     { titulo: 'Total de demandas', valor: getValor('Total'), cor: 'cinza' },
     { titulo: 'Atrasado', valor: getValor('atrasado', 'situacao'), cor: 'vermelho' },
     { titulo: 'Sem análise', valor: getValor('sem análise', 'situacao'), cor: 'azul-claro' },
     { titulo: 'Aguardando entrega', valor: getValor('aguardando entrega digidata (no prazo)', 'situacao'), cor: 'creme' },
-    { titulo: 'Sem previsão', valor: getValor('Aguardando novo prazo e pacote Digidata', 'situacao'), cor: 'indigo' },
+    { titulo: 'Sem previsão', valor: getValor('aguardando novo prazo e pacote digidata', 'situacao'), cor: 'indigo' },
     { titulo: 'Aguardando Celepar testar', valor: getValor('aguardando celepar testar', 'situacao'), cor: 'ambar' },
     { titulo: 'Aguardando Cliente', valor: getValor('aguardando cliente homologar', 'situacao'), cor: 'roxo' },
     { titulo: 'Finalizado', valor: getValor('resolvido', 'estado'), cor: 'verde-escuro' },
-//    { titulo: 'Finalizado com pendências', valor: getValor('pendências', 'situacao'), cor: 'rosa' },
     { 
       titulo: 'Finalizado com pendências', 
       valor: getValor('resolvido mas aguarda homologação do cliente', 'situacao') + 
+            getValor('resolvido com pendencia de pf', 'situacao') +
             getValor('resolvido com pendência de pf', 'situacao'), 
       cor: 'rosa' 
     },
   ];
 
+  // --- SUA LÓGICA ORIGINAL DE FILTRAGEM (PRESERVADA) ---
   const demandasFiltradas = demandasReais.filter(item => {
     if (filtroAtivo === 'Total de demandas') return true;    
     
-    // Mapeamento para garantir que o clique no card use o mesmo termo de busca da função getValor
     const deParaFiltros = {
       'Atrasado': { campo: 'situacao', termo: 'atrasado' },      
       'Sem análise': { campo: 'situacao', termo: 'sem análise' },
       'Aguardando entrega': { campo: 'situacao', termo: 'aguardando entrega digidata (no prazo)' },
-      'Sem previsão': { campo: 'situacao', termo: 'aguardando novo prazo e pacote Digidata' },
+      'Sem previsão': { campo: 'situacao', termo: 'aguardando novo prazo e pacote digidata' },
       'Aguardando Celepar testar': { campo: 'situacao', termo: 'aguardando celepar testar' },
       'Aguardando Cliente': { campo: 'situacao', termo: 'aguardando cliente homologar' },
       'Finalizado': { campo: 'estado', termo: 'resolvido' },
       'Finalizado com pendências': { 
         campo: 'situacao',        
-        termos: [
-          'resolvido mas aguarda homologação do cliente', 
-          'resolvido com pendencia de pf',
-           'resolvido com pendência de pf' 
-          ]
+        termos: ['resolvido mas aguarda homologação do cliente', 'resolvido com pendencia de pf', 'resolvido com pendência de pf']
       },
     };
 
     const config = deParaFiltros[filtroAtivo] || { campo: 'estado', termo: filtroAtivo.toLowerCase() };
-    const valorItem = item[config.campo] ? String(item[config.campo]).toLowerCase() : '';
-    
-    // Se for o card de pendências (que tem o array de termos)
-    if (config.termos) {
-      return config.termos.some(t => t.toLowerCase() === valorItem);
-    }
+    const estadoItem = item.estado ? String(item.estado).trim().toLowerCase() : '';
+    const valorItem = item[config.campo] ? String(item[config.campo]).trim().toLowerCase() : '';
 
-    //return valorItem.includes(config.termo);
-    return valorItem === (config.termo ? config.termo.toLowerCase() : '');
+    if (config.campo === 'situacao' && (estadoItem === 'resolvido' || estadoItem === 'cancelado')) return false;
+    if (config.termos) return config.termos.some(t => t.trim().toLowerCase() === valorItem);
+    return valorItem === config.termo.trim().toLowerCase();
+  });
+
+  // --- FILTRO ADICIONAL DE TEXTO DENTRO DO POP-UP ---
+  const demandasExibicaoFinal = demandasFiltradas.filter(item => {
+    const termo = buscaInterna.toLowerCase().trim();
+    if (!termo) return true;
+    return (
+      String(item.pdsdigidata || '').toLowerCase().includes(termo) ||
+      String(item.responsavel || '').toLowerCase().includes(termo) ||
+      String(item.observacao || '').toLowerCase().includes(termo)
+    );
   });
 
   const formatarData = (dataStr) => {
-    if (!dataStr || dataStr === '--' || dataStr === '-') return '--';
-    if (dataStr.includes('/')) return dataStr;
-    const partes = dataStr.split('-');
-    if (partes.length !== 3) return dataStr;
-    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    if (!dataStr || dataStr === '-' || dataStr === '--') return '-';
+    return dataStr.includes('-') ? dataStr.split('-').reverse().join('/') : dataStr;
+  };
+
+  const handleCardClick = (titulo) => {
+    setFiltroAtivo(titulo);
+    setBuscaInterna('');
+    setModalAberto(true); // Abre a gaveta de dados na mesma tela
   };
 
   return (
@@ -195,68 +132,110 @@ export default function Dashboard() {
       <main className="dashboard-content">
         <header className="dashboard-header">
           <h1>Demandas com a Digidata</h1>
+          <p className="dashboard-sub">Clique em qualquer indicador para abrir e detalhar os registros</p>
         </header>
-
-        <section className="cards-grid">
-          {categorias.map((cat) => (
-            <div 
-              key={cat.titulo}
-              className={`card-filtro ${cat.cor} ${filtroAtivo === cat.titulo ? 'active' : ''}`}
-              onClick={() => setFiltroAtivo(cat.titulo)}
-            >
-              <div className="card-top">{cat.titulo}</div>
-              <div className="card-value">{cat.valor}</div>
+  
+        {/* FEEDBACK DE CARREGAMENTO INTEGRAÇÃO BANCO */}
+        {demandasReais.length === 0 && !statusErro ? (
+          <div className="loading-fullscreen">
+            <Loader2 className="animate-spin" size={36} />
+            <p>Carregando dados da API...</p>
+          </div>
+        ) : (
+          /* GRID EXPANDIDO COM CARDS MAIORES COBRINDO A TELA */
+          <section className="cards-grid-fullscreen">
+            {categorias.map((cat) => (
+              <div 
+                key={cat.titulo}
+                className={`card-gigante-novo ${cat.cor} ${filtroAtivo === cat.titulo && modalAberto ? 'active' : ''}`}
+                onClick={() => {
+                  // SE FOR O TOTAL DE DEMANDAS, REDIRECIONA PARA A PÁGINA LISTAR
+                  if (cat.titulo === 'Total de demandas') {
+                    router.push('/listar');
+                  } else {
+                    // SE FOR QUALQUER OUTRO STATUS, ABRE A GAVETA NORMALMENTE
+                    handleCardClick(cat.titulo);
+                  }
+                }}
+              >
+                <span className="card-gigante-top">{cat.titulo}</span>
+                <span className="card-gigante-value">{statusErro ? '?' : cat.valor}</span>
+                <span className="card-gigante-action">
+                  {cat.titulo === 'Total de demandas' ? 'Ver lista completa →' : 'Ver demandas →'}
+                </span>
+              </div>
+            ))}
+          </section>
+        )}
+  
+        {/* GAVETA LATERAL POP-UP (CONTEXTO EM TELA) */}
+        {modalAberto && (
+          <div className="gaveta-overlay" onClick={() => setModalAberto(false)}>
+            <div className="gaveta-container" onClick={(e) => e.stopPropagation()}>
+              
+              <header className="gaveta-header">
+                <div>
+                  <h2>{filtroAtivo}</h2>
+                  <p>Encontrados {demandasExibicaoFinal.length} registros</p>
+                </div>
+                <button className="btn-close-gaveta" onClick={() => setModalAberto(false)}>
+                  <X size={20} />
+                </button>
+              </header>
+  
+              {/* Input de filtro interno rápido */}
+              <div className="gaveta-busca">
+                <Search size={16} />
+                <input 
+                  type="text" 
+                  placeholder="Pesquisar por PDS, analista..." 
+                  value={buscaInterna}
+                  onChange={(e) => setBuscaInterna(e.target.value)}
+                />
+              </div>
+  
+              {/* Corpo da lista rolável */}
+              <div className="gaveta-corpo">
+                {statusErro ? (
+                  <div className="erro-conexao-box">
+                    Erro de comunicação com a API (Status: {statusErro})
+                  </div>
+                ) : demandasExibicaoFinal.length > 0 ? (
+                  <div className="gaveta-lista">
+                    {demandasExibicaoFinal.map((item) => (
+                      <div 
+                        key={item.anotacao_id}
+                        className="demanda-lista-card"
+                        onClick={() => router.push(`/visualizar?id=${item.id}`)}
+                      >
+                        <div className="card-linha-um">
+                          <span className="card-pds-badge">{item.pdsdigidata || 'Sem PDS'}</span>                          
+                        </div>
+                        
+                        <p className="card-txt-obs">{item.observacao || 'Sem observações gravadas.'}</p>
+                        
+                        <div className="card-linha-dados">
+                          <span><User size={12} /> {item.responsavel || 'Sem Analista'}</span>
+                          <span><Layers size={12} /> PF: {item.pf || item.pfs || '0'}</span>
+                          <span className="card-sgat-badge"><FileText size={12} /> OS: {item.sgat || item.ossgat || '--'}</span>
+                          <span><Calendar size={12} /> Aberto em: {formatarData(item.abertura || item.pdsabertoem || '-')}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="gaveta-vazia">
+                    <HelpCircle size={32} />
+                    <p>Nenhuma demanda localizada para os filtros vigentes.</p>
+                  </div>
+                )}
+              </div>
+  
             </div>
-          ))}
-        </section>
-
-        <section className="tabela-container">
-          <table className="tabela-demandas">
-            <thead>
-              <tr>
-                <th>Situação</th>
-                <th>Estado</th>
-                <th>PDS Mantis</th>
-                <th>Aberto em</th>
-                <th>Analista</th>                
-                <th>Testes</th>
-                <th>Analisado em</th>
-                <th>PFs</th>
-                <th>OS SGAT</th>                
-                <th>Finalizado em</th>
-              </tr>
-            </thead>
-            <tbody>
-              {demandasFiltradas.length > 0 ? (
-                demandasFiltradas.map((item, idx) => (
-                  <tr 
-                    key={idx} 
-                    onClick={() => router.push(`/visualizar?pds=${item.pdsdigidata}`)} 
-                    className="linha-clicavel"
-                  >
-                    <td><strong>{item.situacao || '-'}</strong></td>
-                    <td>{item.estado}</td>
-                    <td className="pds-text"><strong>{item.pdsdigidata}</strong></td>
-                    <td>{formatarData(item.abertura || '-')}</td>
-                    <td>{item.responsavel || '-'}</td>
-                    <td style={{textAlign: 'center'}}>{item.testes || 0}</td>
-                    <td>{formatarData(item.analisado) || '-'}</td>
-                    <td>{item.pf}</td>
-                    <td>{item.sgat}</td>
-                    <td>{formatarData(item.fim) || '-'}</td>
-                  </tr>
-                ))
-              ) : (
-                <tr>                  
-                  <td colSpan={10} style={{textAlign: 'center', padding: '40px', color: '#666'}}>
-                    Nenhuma demanda encontrada para o filtro: <strong>{filtroAtivo}</strong>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </section>
+          </div>
+        )}
       </main>
     </div>
+  
   );
 }

@@ -2,24 +2,32 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { User, Lock, Eye, EyeOff } from 'lucide-react';
+import { User } from 'lucide-react';
 import './estilo.css';
 
 export default function Login() {
   const [usuario, setUsuario] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
   const handleLogin = (e) => {
     e.preventDefault();
     
-    // 1. Salva o nome do usuário no localStorage
-    localStorage.setItem('usuario_logado', usuario);
+    // Normaliza o texto para evitar problemas com letras maiúsculas ou espaços extras
+    const usuarioFormatado = usuario.trim().toLowerCase();
     
-    // 2. Redireciona para o dashboard
+    // 1. Define se o usuário tem permissão total (cadastrar e atualizar)
+    const eGlaucia = usuarioFormatado === 'glaucia';
+
+    // 2. Salva o nome original do usuário e o nível de permissão no localStorage
+    localStorage.setItem('usuario_logado', usuario);
+    localStorage.setItem('permite_editar', eGlaucia ? 'true' : 'false');
+    
+    console.log(`Usuário logado: ${usuario} | Permissão de edição: ${eGlaucia}`);
+    
+    // 3. Redireciona para o dashboard
     router.push('/dashboard');
     
-    // 3. Força um refresh rápido para a Sidebar atualizar os botões
+    // 4. Força um refresh rápido para a Sidebar atualizar os botões baseada na permissão
     setTimeout(() => {
       window.location.reload();
     }, 100);
@@ -47,7 +55,6 @@ export default function Login() {
               />
             </div>
           </div>         
-         
 
           <button type="submit" className="btn-entrar">
             Entrar

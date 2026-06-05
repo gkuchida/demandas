@@ -1,355 +1,347 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { Search, FileSearch, ClipboardList, Activity, CheckCircle2, Clock, CalendarCheck, CreditCard } from 'lucide-react';
-import { useSearchParams } from 'next/navigation'; 
+import React, { useState, useEffect } from 'react';
+import { Search, X, Loader2, ArrowUpDown, RefreshCw } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import Sidebar from '../componentes/sidebar/sidebar';
 import './estilo.css';
 
-export default function VisualizarDemanda() {
-  const [pdsBusca, setPdsBusca] = useState('');
-  const [historico, setHistorico] = useState([]);
-  const [pesquisado, setPesquisado] = useState(false);
-  
-  const searchParams = useSearchParams();
+export default function Listar() {
+  const router = useRouter();
+  const [demandasReais, setDemandasReais] = useState([]);
+  const [busca, setBusca] = useState(''); 
+  const [loading, setLoading] = useState(true);
+  const [itemSelecionado, setItemSelecionado] = useState(null);
+  const [ordenacao, setOrdenacao] = useState({ campo: 'pds', direcao: 'desc' });
 
-  // Função de busca isolada para ser usada no Form e no useEffect
-  const realizarBusca = useCallback((codigoPDS) => {
-    if (!codigoPDS) return;
+  useEffect(() => {
+    const carregarDadosDoBanco = async () => {
+      setLoading(true);
+      try {
+        const resposta = await fetch('http://10.15.22.19:2000/');
+        if (!resposta.ok) throw new Error(`Erro na API: ${resposta.status}`);
 
-    const chave = `demanda_${codigoPDS}`;
-    const dadosLocais = localStorage.getItem(chave);
+        const dadosDoBanco = await resposta.json();
 
-    if (dadosLocais) {
-      const dadosParsed = JSON.parse(dadosLocais);
-      setHistorico(Array.isArray(dadosParsed) ? dadosParsed : [dadosParsed]);
-      setPesquisado(true);
-      setPdsBusca(codigoPDS); 
-    } else {      
-      setPesquisado(false);
-      setHistorico([]);
-    }
+        if (Array.isArray(dadosDoBanco)) {
+          const dadosNormalizados = dadosDoBanco.map(item => {
+            const itemFormatado = {};
+            for (let chave in item) {
+              itemFormatado[chave.toLowerCase()] = item[chave];
+            }
+            return itemFormatado;
+          });
+
+          setDemandasReais(dadosNormalizados);
+        }
+      } catch (erro) {
+        console.error("Erro ao carregar dados do banco:", erro);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    carregarDadosDoBanco();
   }, []);
 
-  
-  useEffect(() => {
-    const pdsDaUrl = searchParams.get('pds');
-    if (pdsDaUrl) {
-      realizarBusca(pdsDaUrl);
-    }else{
-      setPdsBusca('');
-      setHistorico([]);
-      setPesquisado(false);
-    }
-  }, [searchParams, realizarBusca]);
-
-  const handleBuscar = (e) => {
-    e.preventDefault();
-    if (!pdsBusca) return alert("Digite o número da PDS");
-    
-    // 1. Pega todas as chaves do localStorage
-    const todasAsChaves = Object.keys(localStorage);
-    
-    // 2. Procura uma chave que comece com 'demanda_' e contenha o que foi digitado
-    const chaveEncontrada = todasAsChaves.find(chave => 
-        chave.startsWith("demanda_") && 
-        chave.toLowerCase().includes(pdsBusca.toLowerCase())
-    );
-
-    // 3. Se não encontrou nenhuma chave que combine
-    if (!chaveEncontrada) {
-        alert("PDS não encontrado!");
-        setPesquisado(false);
-        return;
-    }
-
-    // 4. Se encontrou, extraímos o ID real da chave encontrada     
-    const idReal = chaveEncontrada.replace("demanda_", "");
-    
-    // 5. Passa o ID exato para a função que realiza a busca
-    realizarBusca(idReal);
-};
-
-  const dadosGerais = historico.length > 0 ? historico[historico.length - 1] : null;
-
-  const getStatusBadge = (estado) => {
-    const estilo = estado?.toLowerCase() === 'novo' ? 'badge-azul' : 'badge-cinza';
-    return <span className={`badge ${estilo}`}>{estado || '-'}</span>;
+  // --- FUNÇÕES AUXILIARES ---
+  const obterClasseBadge = (situacao) => {
+    const texto = String(situacao || '').toLowerCase();
+    if (texto.includes('novo')) return 'novo';
+    if (texto.includes('atrasado')) return 'atrasado';
+    if (texto.includes('resolvido')) return 'resolvido';
+    if (texto.includes('homologa')) return 'homologacao';
+    return 'padrao';
   };
 
   const formatarData = (dataStr) => {
     if (!dataStr || dataStr === '--' || dataStr === '-') return '--';
-    if (dataStr.includes('/')) return dataStr; 
-    const partes = dataStr.split('-');
-    if (partes.length !== 3) return dataStr;
-    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    if (dataStr.includes('/')) return dataStr.split('T')[0];
+
+    if (dataStr.includes('-')) {
+      const apenasData = dataStr.split('T')[0];
+      const partes = apenasData.split('-');
+      if (partes.length === 3) {
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+      }
+    }
+    return dataStr;
   };
-{/*
-  
-  const getUltimaAlteracao = (row, index, array) => {
-    if (index === 0) return "Cadastro inicial do PDS";
-  
-    const anterior = array[index - 1];
-    const mudancas = [];
-  
-    const nomesCampos = {
-      situacao: "o Status",
-      previsao: "a Previsão",
-      responsavel: "o Analista",
-      observacao: "a Observação",
-      pf: "os PFs",
-      pfs: "os PFs",
-      testes: "o campo Teste",
-      testado: "o campo Teste",
-      estado: "o Estado",
-      sgat: "o SGAT/OS",
-      pdscliente: "a PDS do Cliente",
-      analisado: "o campo analisado" 
-    };
-  
-    const camposIgnorados = ['dataRegistro', 'id', 'pdsdigidata', 'pdsabertoem', 'cliente','alteradoPor','criadoPor','ultimaAlteracao'];
-  
-    // Função auxiliar interna para garantir que qualquer string de data seja formatada
-    const tratarValor = (valor) => {
-      if (!valor || valor === "vazio") return "vazio";
-      // Verifica se o valor tem formato de data ISO (Ex: 2026-04-22)
-      const regexData = /^\d{4}-\d{2}-\d{2}$/;
-      if (typeof valor === 'string' && regexData.test(valor)) {
-        return formatarData(valor);
+
+  const mudarOrdenacao = (campo) => {
+    setOrdenacao(prev => {
+      if (prev.campo === campo) {
+        return { campo, direcao: prev.direcao === 'desc' ? 'asc' : 'desc' };
       }
-      return valor;
-    };
-  
-    Object.keys(row).forEach((chave) => {
-      if (camposIgnorados.includes(chave)) return;
-  
-      let valorAtual = row[chave];
-      let valorAnterior = anterior[chave];
-  
-      if (valorAtual !== valorAnterior && (valorAtual || valorAnterior)) {
-        const nomeAmigavel = nomesCampos[chave] || `o campo ${chave}`;
-  
-        // Lógica para Observação
-        if (chave.toLowerCase().includes('observacao')) {
-          mudancas.push(`${nomeAmigavel} para: "${valorAtual || 'limpa'}"`);
-        } 
-        // Lógica para demais campos com formatação de data automática
-        else {
-          const vDe = tratarValor(valorAnterior);
-          const vPara = tratarValor(valorAtual);
-          mudancas.push(`${nomeAmigavel} (de "${vDe}" para "${vPara}")`);
-        }
-      }
+      return { campo, direcao: 'desc' };
     });
-  
-    if (mudancas.length === 0) return "Atualização de dados gerais";
-  
-    if (mudancas.length === 1) return `Alterou ${mudancas[0]}`;
-    
-    const ultimaMudanca = mudancas.pop();
-    return `Alterou ${mudancas.join(", ")} e ${ultimaMudanca}`;
   };
-*/}
-const getUltimaAlteracao = (row) => {  
-  const situacao = row.situacao && row.situacao !== "-" ? row.situacao : "";
-  const obs = row.observacao && row.observacao !== "-" ? row.observacao : "";
 
-  // Se tiver situação e observação, junta as duas
-  if (situacao && obs) return `${situacao.toUpperCase()} - ${obs}`;
-  if (situacao) return situacao.toUpperCase();
-  if (obs) return obs;
-  
-  return "Atualização de registo via planilha";
-};
+  // 1. APLICA O FILTRO DE BUSCA
+  const filtradas = demandasReais.filter(item => {
+    const termo = busca.toLowerCase().trim();
+    if (!termo) return true;
 
-  const nomesCampos = {
-    situacao: "a Situação",
-    previsao: "a Previsão",
-    responsavel: "o Analista",
-    observacao: "a Observação",
-    pf: "os PFs",
-    testes: "o campo Testado",
-    estado: "o Status",
-    sgat: "a OS SGAT",
-    entrega: "a Entrega",
-    faturado: "o Faturamento",
-    analisado: "a Análise"
-  };
-  
-  // Função para mapear o texto da situação para uma classe CSS
-  const getClasseSituacao = (situacao) => {
-    const s = situacao?.toLowerCase() || '';
+    return (
+      String(item.pdsdigidata || '').toLowerCase().includes(termo) ||
+      String(item.cliente || '').toLowerCase().includes(termo) ||
+      String(item.responsavel || '').toLowerCase().includes(termo) ||
+      String(item.estado || '').toLowerCase().includes(termo) ||
+      String(item.situacao || '').toLowerCase().includes(termo) ||
+      String(item.observacao || '').toLowerCase().includes(termo)
+    );
+  });
 
-    if (s.includes('novo prazo')) return 'status-purpura';
-    if (s.includes('atrasado')) return 'status-vermelho';
-    if (s.includes('sem análise')) return 'status-preto';
-    if (s.includes('celepar testar')) return 'status-verde';
-    if (s.includes('cliente homologar')) return 'status-roxo';
-    if (s.includes('resolvido mas com pendências')) return 'status-rosa';
-    
-    return 'status-padrao';
-  };
+  // 2. APLICA A ORDENAÇÃO DINÂMICA
+  const filtradasETestadas = [...filtradas].sort((a, b) => {
+    let valorA = '';
+    let valorB = '';
+
+    switch (ordenacao.campo) {
+      case 'pds':
+        valorA = String(a.pdsdigidata || '').trim();
+        valorB = String(b.pdsdigidata || '').trim();
+        break;
+      case 'situacao':
+        valorA = String(a.situacao || '').trim();
+        valorB = String(b.situacao || '').trim();
+        break;
+      case 'responsavel':
+        valorA = String(a.responsavel || '').trim();
+        valorB = String(b.responsavel || '').trim();
+        break;
+      case 'testes':
+        valorA = parseInt(a.testes, 10) || 0;
+        valorB = parseInt(b.testes, 10) || 0;
+        break;
+      case 'pf':
+        valorA = parseFloat(a.pf || a.pfs) || 0;
+        valorB = parseFloat(b.pf || b.pfs) || 0;
+        break;
+      case 'estado':
+        valorA = String(a.estado || '').trim();
+        valorB = String(b.estado || '').trim();
+        break;
+      default:
+        valorA = String(a.pdsdigidata || '').trim();
+        valorB = String(b.pdsdigidata || '').trim();
+    }
+
+    if (typeof valorA === 'number' && typeof valorB === 'number') {
+      return ordenacao.direcao === 'asc' ? valorA - valorB : valorB - valorA;
+    }
+
+    if (ordenacao.direcao === 'asc') {
+      return valorA.localeCompare(valorB, undefined, { numeric: true, sensitivity: 'base' });
+    } else {
+      return valorB.localeCompare(valorA, undefined, { numeric: true, sensitivity: 'base' });
+    }
+  });
 
   return (
-    <div className="atualizar-wrapper">
-      <div className="busca-bar">
-        <form onSubmit={handleBuscar} className="busca-form">
-          <label>Consultar PDS:</label>
-          <input 
-            type="text" 
-            placeholder="Ex: 12345" 
-            value={pdsBusca}
-            onChange={(e) => setPdsBusca(e.target.value)}
-          />
-          <button type="submit" className="btn-azul"><Search size={18} /> Buscar</button>
-        </form>
-      </div>
-
-      <div className={`dados-container ${pesquisado ? 'ativo' : 'inativo'}`}>
-        {!pesquisado ? (
-          <div className="empty-state">
-            <FileSearch size={48} />
-            <p>Busque uma PDS para ver os detalhes e fluxo do processo.</p>
+    <div style={{ display: 'flex' }}>
+      <Sidebar />
+      
+      <main className="lista-wrapper">
+        <header className="lista-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '20px', gap: '24px' }}>
+          
+          <div className="titulo-secao" style={{ flexShrink: 0 }}>
+            <h1>Todas as demandas</h1>
+            <span style={{ fontSize: '12px', color: '#64748b', display: 'block', marginTop: '4px' }}>
+              {busca.trim() !== "" 
+                ? `${filtradasETestadas.length} de ${demandasReais.length} filtrados` 
+                : `${demandasReais.length} itens listados`
+              }
+            </span>
           </div>
-        ) : (
-          <div className="conteudo-visualizacao">            
-            <div className="header-info">
-              <div className="main-title">
+          
+          <div style={{ display: 'grid', gridTemplateColumns: '40% 60%', flexGrow: 1, alignItems: 'center' }}>
+            
+            <div style={{ display: 'flex', justifyContent: 'flex-end', paddingRight: '24px' }}>
+              <div className="select-ordenacao-container" style={{ display: 'flex', alignItems: 'center', background: '#f1f5f9', padding: '0 8px', borderRadius: '8px', border: '1px solid #cbd5e1', width: '100%', maxWidth: '260px', boxSizing: 'border-box' }}>
+                <ArrowUpDown size={14} style={{ color: '#64748b', marginRight: '4px', flexShrink: 0 }} />
+                <select 
+                  value={ordenacao.campo}
+                  onChange={(e) => mudarOrdenacao(e.target.value)}
+                  style={{ background: 'transparent', border: 'none', padding: '10px 4px', fontSize: '13px', fontWeight: '500', color: '#334155', outline: 'none', cursor: 'pointer', flexGrow: 1, width: '100px' }}
+                >
+                  <option value="pds">Ordenar por: PDS</option>
+                  <option value="situacao">Ordenar por: Situação</option>
+                  <option value="responsavel">Ordenar por: Responsável</option>
+                  <option value="testes">Ordenar por: Testes</option>
+                  <option value="pf">Ordenar por: PF</option>
+                  <option value="estado">Ordenar por: Estado</option>
+                </select>
                 
-                <p>{dadosGerais?.cliente?.toUpperCase()} • OS {dadosGerais?.sgat || dadosGerais?.ossgat || '-'}</p>
-                <p style={{ fontSize: '12px', color: '#666' }}>
-                  Última atualização por: <strong>{dadosGerais?.alteradoPor || dadosGerais?.criadoPor || '-'}</strong>
-                </p>
-              </div>                
-                
-                <div className={`status-centralizado ${getClasseSituacao(dadosGerais?.situacao)}`}>
-                  <p>{dadosGerais?.situacao?.toUpperCase()}</p>
-                </div>
-              
-              <div className="status-highlight">
-                <label>Estado Atual</label>
-                <p>{getStatusBadge(dadosGerais?.estado)}</p>
-              </div>
-            </div>
-            <h2>PDS {dadosGerais?.pdsdigidata || pdsBusca}</h2>
-
-            <div className="stepper-container">
-              <div className={`step ${dadosGerais?.abertura || dadosGerais?.pdsabertoem ? 'active' : ''}`}>
-                <div className="icon-wrapper"><Clock size={16} /></div>                  
-                <div className="step-info">
-                  <label>Abertura</label>
-                  <span className="step-date">{formatarData(dadosGerais?.abertura || dadosGerais?.pdsabertoem)}</span>
-                </div>
-              </div>
-
-              <div className="step-line"></div>
-              <div className={`step ${dadosGerais?.analisado ? 'active' : ''}`}>
-                <div className="icon-wrapper"><Search size={16} /></div>
-                <div className="step-info">
-                  <label>Análise</label>
-                  <span className="step-date">{formatarData(dadosGerais?.analisado)}</span>
-                </div>
-              </div>
-
-              <div className="step-line"></div>
-              <div className={`step ${dadosGerais?.previsao || dadosGerais?.previsaoentrega ? 'active' : ''}`}>
-                <div className="icon-wrapper"><CalendarCheck size={16} /></div>
-                <div className="step-info">
-                  <label>Previsão</label>
-                  <span className="step-date">{formatarData(dadosGerais?.previsao || dadosGerais?.previsaoentrega)}</span>
-                </div>
-              </div>
-
-              <div className="step-line"></div>
-              <div className={`step ${dadosGerais?.fim || dadosGerais?.finalizadoem ? 'active' : ''}`}>
-                <div className="icon-wrapper"><CheckCircle2 size={16} /></div>
-                <div className="step-info">
-                  <label>Finalização</label>
-                  <span className="step-date">{formatarData(dadosGerais?.fim || dadosGerais?.finalizadoem)}</span>
-                </div>
-              </div>
-
-              <div className="step-line"></div>
-              <div className={`step ${dadosGerais?.faturado || dadosGerais?.faturadoem ? 'active' : ''}`}>
-                <div className="icon-wrapper"><CreditCard size={16} /></div>
-                <div className="step-info">
-                  <label>Faturamento</label>
-                  <span className="step-date">{formatarData(dadosGerais?.faturado || dadosGerais?.faturadoem)}</span>
-                </div>
+                <button 
+                  onClick={() => setOrdenacao(prev => ({ ...prev, direcao: prev.direcao === 'desc' ? 'asc' : 'desc' }))}
+                  style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '4px', fontSize: '10px', fontWeight: '700', padding: '4px 6px', cursor: 'pointer', color: '#475569', flexShrink: 0, minWidth: '42px' }}
+                  title="Inverter direção da ordenação"
+                >
+                  {ordenacao.direcao.toUpperCase()}
+                </button>
               </div>
             </div>
 
-            <div className="grid-detalhes">
-              <div className="card-minimal">
-                <h3><ClipboardList size={18} /> Detalhes Técnicos</h3>
-                <div className="info-row-item">
-                   <div><label>PDS Cliente</label><p>{dadosGerais?.pdscliente || '-'}</p></div>
-                </div>
-                <div className="info-row-item">                                     
-                   <div><label>Analista</label><p>{dadosGerais?.responsavel || '-'}</p></div>
-                </div>
-                <div className="info-row-item">
-                   <div><label>PFs</label><p>{dadosGerais?.pf || dadosGerais?.pfs || '0'}</p></div>
-                </div>
-                <div className="info-row-item">
-                   <div><label>Testado</label><p>{dadosGerais?.testes || dadosGerais?.testado || '-'}</p></div>
-                </div>
-                <div className="info-obs">
-                   <label>Observação Geral</label>
-                   <p className={dadosGerais?.observacao?.toLowerCase().includes('atras') ? 'text-alert' : ''}>
-                     {dadosGerais?.observacao || 'Nenhuma observação registrada.'}
-                   </p>
-                </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+              <div className="input-busca" style={{ margin: 0, width: '100%', maxWidth: '360px' }}>
+                <Search size={16} style={{ color: '#64748b' }} />
+                <input 
+                  type="text"
+                  placeholder="Buscar por PDS, Cliente, Analista..." 
+                  value={busca}
+                  onChange={(e) => setBusca(e.target.value)}
+                  disabled={loading}
+                  style={{ width: '100%' }}
+                />
               </div>
+            </div>
 
-              <div className="card-minimal">
+          </div>
+        </header>
 
-              <h3><Activity size={18} /> Log de Evolução</h3>
-              <div className="timeline-list">
-                {historico.length > 0 ? (
-                  // .reverse() para mostrar a linha mais recente da planilha no topo
-                  [...historico].reverse().map((row, index) => {
-                    const descricao = getUltimaAlteracao(row);
-                    const autor = row.responsavel && row.responsavel !== "-" ? row.responsavel : "Sistema";
-                    
-                    //A data de análise da planilha ou a data em que foi importada
-                    const dataExibicao = row.analisado !== "-" ? row.analisado : row.dataImportacao;
+        <div className="painel-split">
+          
+          {/* LADO ESQUERDO: Painel de Listagem Ordenada (40%) */}
+          <section className="tabela-container-master">
+            <div className="lista-colunas-header">
+              <span>PDSa Mantis</span>
+              <span style={{ textAlign: 'right' }}>Situação</span>
+            </div>
 
-                    return (
-                      <div className="timeline-item" key={index} style={{ marginBottom: '15px', borderLeft: '2px solid #e2e8f0', paddingLeft: '15px' }}>
-                        <div className="timeline-content">
-                          <span className="time-date" style={{ fontSize: '11px', color: '#64748b' }}>
-                            {dataExibicao || 'Sem data'}
-                          </span>
-                          
-                          <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#2563eb', display: 'block' }}>
-                            Analista: {autor}
-                          </span>
-
-                          <p className="time-desc" style={{ marginTop: '5px', fontSize: '13px' }}>
-                            {descricao}
-                          </p>
-                          
-                          {/* Mostra o Estado/Status que estava nessa linha da planilha 
-                          <div style={{ marginTop: '4px' }}>
-                            <span className={`badge badge-cinza`} style={{ fontSize: '12px', padding: '2px 6px'}}>
-                              Estado: {row.estado}
-                            </span>
-                          </div>
-                          */}
-                        </div>
+            <div className="scroll-cards-container">
+              {loading ? (
+                <div style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                  <Loader2 className="animate-spin" size={24} style={{ margin: '0 auto 10px auto', color: '#2563eb' }} />
+                  <p style={{ fontSize: '13px' }}>Carregando demandas...</p>
+                </div>
+              ) : filtradasETestadas.length > 0 ? (
+                filtradasETestadas.map((item) => {
+                  const estaAtivo = itemSelecionado?.anotacao_id === item.anotacao_id;
+                  return (
+                    <div 
+                      key={item.anotacao_id}
+                      className={`card-demanda ${estaAtivo ? 'linha-ativa' : ''}`}
+                      onClick={() => setItemSelecionado(item)}
+                    >
+                      <div className="card-demanda-nome">
+                        {item.pdsdigidata}
                       </div>
-                    );
-                  })
-                ) : (
-                  <p>Nenhum histórico encontrado para esta PDS.</p>
-                )}
-              </div>
+                      <div className="card-demanda-footer">                                              
+                        <span className={`badge-situacao ${obterClasseBadge(item.situacao)}`}>
+                          {item.situacao || 'Sem situação'}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <p style={{ textAlign: 'center', padding: '20px', color: '#64748b', fontSize: '13px' }}>
+                  Nenhuma demanda localizada.
+                </p>
+              )}
             </div>
-            </div>
+          </section>
 
-          </div>
-        )}
-      </div>
+          {/* LADO DIREITO: Painel de detalhes (60%) */}
+          {itemSelecionado && (
+            <aside className="painel-detalhes">
+              <div className="detalhes-header">
+                <h2>Detalhes da Demanda</h2>
+                
+                {/* CONTAINER DOS BOTÕES NA DIREITA */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  
+                  {/* NOVO BOTÃO ATUALIZAR (REDIRECIONA CORRETAMENTE PASSANDO A PDS VIA URL) */}
+                  <button 
+                    className="btn-fechar-detalhe" 
+                    onClick={() => router.push(`/visualizar?pds=${itemSelecionado.pdsdigidata}`)}
+                    style={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      justifyContent: 'center', 
+                      color: '#2563eb', 
+                      background: 'none', 
+                      border: 'none', 
+                      cursor: 'pointer' 
+                    }}
+                    title="Abrir página de atualização"
+                  >
+                    <RefreshCw size={18} />
+                  </button>
+
+                  <button className="btn-fechar-detalhe" onClick={() => setItemSelecionado(null)}>
+                    <X size={20} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="detalhes-conteudo-lista">
+                <div className="detalhes-item">
+                  <label>Nome da Demanda (PDS)</label>
+                  <div style={{ fontSize: '15px', fontWeight: '700', color: '#1e293b', lineHeight: '1.4' }}>
+                    {itemSelecionado.pdsdigidata}
+                  </div>
+                </div>
+
+                <div className="detalhes-item">
+                  <label>Situação</label>
+                  <div>
+                    <span className={`badge-situacao ${obterClasseBadge(itemSelecionado.situacao)}`} style={{ fontSize: '12px', padding: '5px 14px' }}>
+                      {itemSelecionado.situacao || '-'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="detalhes-linha-grid">
+                  <div className="detalhes-item">
+                    <label>Estado</label>
+                    <span>{itemSelecionado.estado || '-'}</span>
+                  </div>
+                  <div className="detalhes-item">
+                    <label>Data de Abertura</label>
+                    <span>{formatarData(itemSelecionado.abertura || itemSelecionado.pdsabertoem || '-')}</span>
+                  </div>
+                </div>
+
+                <div className="detalhes-linha-grid">
+                  <div className="detalhes-item">
+                    <label>Responsável</label>
+                    <span>{itemSelecionado.responsavel || '-'}</span>
+                  </div>
+                  <div className="detalhes-item">
+                    <label>Quantidade de Testes</label>
+                    <span>{itemSelecionado.testes || 0}</span>
+                  </div>
+                </div>
+
+                <div className="detalhes-linha-grid">
+                  <div className="detalhes-item">
+                    <label>PF (Pontos de Função)</label>
+                    <span style={{ fontWeight: '600' }}>{itemSelecionado.pf || itemSelecionado.pfs || '0'}</span>
+                  </div>
+                  <div className="detalhes-item">
+                    <label>OS SGAT</label>
+                    <div>
+                      <span className="detalhes-os-tag">
+                        {itemSelecionado.sgat || itemSelecionado.ossgat || '-'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="detalhes-item">
+                  <label>Observação</label>
+                  <div className="obs-container">
+                    {itemSelecionado.observacao || 'Nenhuma observação registrada.'}
+                  </div>
+                </div>
+              </div>
+            </aside>
+          )}
+
+        </div>
+      </main>
     </div>
   );
 }

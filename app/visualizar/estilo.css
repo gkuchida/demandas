@@ -16,18 +16,75 @@
   margin-bottom: 24px;
 }
 
-.busca-form {
-  display: flex;
+.btn-busca-moderno {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 18px;
+  
+  /* Cores e Aparência */
+  background-color: #2563eb; /* Azul moderno/royal */
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  
+  /* Medidas e Espaçamentos */
+  padding: 10px 22px;
+  height: 42px; /* Alinha perfeitamente com a altura do input */
+  border: none;
+  border-radius: 6px;
+  
+  /* Interações e Cursor */
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
 }
 
+/* Efeito ao passar o mouse */
+.btn-busca-moderno:hover {
+  background-color: #1d4ed8; /* Azul ligeiramente mais escuro */
+  box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2), 0 2px 4px -1px rgba(37, 99, 235, 0.1);
+}
+
+/* Efeito ao clicar no botão */
+.btn-busca-moderno:active {
+  transform: scale(0.97); /* Leve efeito de clique físico */
+  background-color: #1e40af;
+}
+
+/* Estado Desabilitado (Durante a busca) */
+.btn-busca-moderno:disabled {
+  background-color: #94a3b8;
+  color: #cbd5e1;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.busca-form{
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 20px;  
+}
+/* Garante que o input text combine em altura com o novo botão */
 .busca-form input {
-  padding: 8px 12px;
-  border: 1px solid #e2e8f0;
+  height: 42px;
+  width: 800px;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e0;
+  padding: 10px 14px;
+  font-size: 14px;
   border-radius: 6px;
-  flex: 1;
-  max-width: 300px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;  
+}
+
+/* Efeito de foco na caixa de texto */
+.busca-form input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
 /* Header de Destaque */
@@ -64,7 +121,7 @@ h2 {
 .status-centralizado {  
   font-weight: 800;
   font-size: 1.4rem;
-  padding: 10px 25px;
+  padding: 10px 25px;  
   border-radius: 8px;
   text-transform: uppercase;
   letter-spacing: 1.5px;
@@ -285,3 +342,94 @@ h2 {
   margin-right: 12px;
   font-size: 12px;
 }
+
+/* Forçar ocupação máxima da largura da tela */
+.atualizar-wrapper {
+  width: 95% !important;
+  max-width: 1600px !important;
+  margin: 20px auto;
+}
+
+/* Novo container de cabeçalho alinhado e esticado */
+.cabecalho-demanda-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  margin-bottom: 25px;
+  gap: 20px;
+  width: 100%;
+}
+
+/* Bloco Esquerdo (Metadados) */
+.meta-cliente-esquerda {
+  min-width: 160px;
+}
+.meta-cliente-esquerda h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #4a5568;
+}
+.meta-cliente-esquerda p {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: #718096;
+}
+
+/* Banner Central que recebe a situação - Dinâmico e Esticado */
+.situacao-banner-inline {
+  flex: 1;
+  padding: 15px 20px;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 0.5px;
+  background-color: #ebf8ff; /* Fallback padrão azulado */
+  border: 1px solid #bee3f8;
+  color: #2b6cb0;
+}
+
+/* Bloco Direito (Estado Atual) */
+.estado-badge-direita {
+  text-align: right;
+  min-width: 120px;
+}
+.estado-badge-direita span {
+  display: block;
+  font-size: 11px;
+  color: #a0aec0;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.estado-badge-direita strong {
+  font-size: 16px;
+  color: #2d3748;
+}
+
+/* Título centralizado abaixo do cabeçalho de status */
+.titulo-pds-central {
+  text-align: center;
+  color: #4a5568;
+  font-size: 24px;
+  margin: 25px 0;
+  font-weight: 700;
+}
+
+/* Cores específicas de acordo com os retornos da função getClasseSituacao */
+.status-verde { background-color: #e6fffa !important; border-color: #b2f5ea !important; color: #234e52 !important; }
+.status-roxo { background-color: #faf5ff !important; border-color: #e9d8fd !important; color: #44337a !important; }
+.status-vermelho { background-color: #fff5f5 !important; border-color: #fed7d7 !important; color: #9b2c2c !important; }
+.status-purpura { background-color: #f3e8ff !important; border-color: #e9d8fd !important; color: #5b21b6 !important; }
+.status-preto { background-color: #f7fafc !important; border-color: #cbd5e0 !important; color: #2d3748 !important; }
+.status-rosa { background-color: #fff5f7 !important; border-color: #fed7e2 !important; color: #9b2c2c !important; }
+.status-padrao { background-color: #ebf8ff !important; border-color: #bee3f8 !important; color: #2b6cb0 !important; }
+
+/* Customização dos crachás internos do Estado */
+.badge { padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 14px; text-transform: lowercase;}
+.badge-verde { background-color: #c6f6d5; color: #22543d; }
+.badge-cinza { background-color: #edf2f7; color: #4a5568; }

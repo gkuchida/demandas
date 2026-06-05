@@ -57,7 +57,7 @@ export default function Importador() {
       try {
         const bstr = evt.target.result;
         const workbook = XLSX.read(bstr, { type: 'binary' });
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];        
+        const sheet = workbook.Sheets[workbook.SheetNames[1]];        
         const dadosMatriz = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false });
 
         if (dadosMatriz.length <= 1) {

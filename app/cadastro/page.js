@@ -15,49 +15,56 @@ export default function Cadastrar() {
   const [responsavel, setResponsavel] = useState('');
   const [cliente, setCliente] = useState('');
   const [abertura, setAbertura] = useState('');
-  //const [analisado, setAnalisado] = useState('');
   const [estado, setEstado] = useState('');
-  //const [testes, setTestes] = useState('');
-  //const [pf, setPf] = useState('');
   const [sgat, setSgat] = useState('');
-  const [fim, setFim] = useState('');
-  const [faturado, setFaturado] = useState('');
   const [observacao, setObservacao] = useState('');
   const [demandasParaSidebar, setDemandasParaSidebar] = useState([]);
+  const [usuarioLogado, setUsuarioLogado] = useState('Sistema');
 
-  // --- CARREGAMENTO DE DADOS (SIDEBAR) ---
+  // --- CARREGAMENTO DE DADOS INICIAIS ---
   useEffect(() => {
-    const carregarDados = () => {
-      if (typeof window !== 'undefined') {
-        const chaves = Object.keys(localStorage);
-        const lista = chaves
-          .filter(key => key.startsWith('demanda_'))
-          .map(key => {
-            try {
-              const dadoRaw = localStorage.getItem(key);
-              const dado = JSON.parse(dadoRaw);
-              return Array.isArray(dado) ? dado[dado.length - 1] : dado;
-            } catch (e) { return null; }
-          })
-          .filter(Boolean);
-        setDemandasParaSidebar(lista);
+    if (typeof window !== 'undefined') {
+      const usuario = localStorage.getItem('usuario_logado') || 'Sistema';
+      setUsuarioLogado(usuario);
+    }
+
+    const carregarDadosSidebar = async () => {
+      try {
+        // Puxa da rota raiz do back-end para listar na barra lateral
+        const response = await fetch('http://10.15.22.19:2000/');
+        if (response.ok) {
+          const dados = await response.json();
+          const normalizados = dados.map(item => {
+            const novoItem = {};
+            for (let chave in item) {
+              novoItem[chave.toLowerCase()] = item[chave];
+            }
+            return novoItem;
+          });
+          setDemandasParaSidebar(normalizados);
+        }
+      } catch (e) {
+        console.error("Erro ao carregar dados da sidebar:", e);
       }
     };
-    carregarDados();
+    
+    carregarDadosSidebar();
   }, []);
 
-  // --- LÓGICA DE ATUALIZAÇÕES RECENTES ---
+  // --- LÓGICA DA SIDEBAR ---
   const ultimasAtualizacoes = [...demandasParaSidebar]
-    .sort((a, b) => {
-      //const dataA = new Date(a.analisado || a.abertura || 0);
-      //const dataB = new Date(b.analisado || b.abertura || 0);
-      const dataA = new Date(a.abertura || 0);
-      const dataB = new Date(b.abertura || 0);
-      return dataB - dataA;
-    })
+    .sort((a, b) => new Date(b.abertura || 0) - new Date(a.abertura || 0))
     .slice(0, 5);
 
-  const formatarData = (dataStr) => {
+  const tratarDataParaBanco = (dataStr) => {
+    if (!dataStr) return '-';
+    if (dataStr.includes('/')) return dataStr;
+    const partes = dataStr.split('-');
+    if (partes.length !== 3) return dataStr;
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+  };
+
+  const formatarDataExibicao = (dataStr) => {
     if (!dataStr || dataStr === '-') return '--';
     if (dataStr.includes('/')) return dataStr;
     const partes = dataStr.split('-');
@@ -68,46 +75,70 @@ export default function Cadastrar() {
   // --- FUNÇÕES DE AÇÃO ---
   const handleLimpar = () => {
     setPdsDigidata(''); setPdsCliente(''); setResponsavel('');
-    setCliente(''); setAbertura(''); 
-    setEstado('');  setSgat('');setObservacao('');
-    //setTestes(''); setAnalisado('');setPf('');setFim(''); setFaturado('');
+    setCliente(''); setAbertura(''); setEstado(''); setSgat(''); setObservacao('');
   };
 
   const handleCancelar = () => router.push('/dashboard');
 
-  const handleSalvar = (e) => {
+  const handleSalvar = async (e) => {
     e.preventDefault();
-    const usuarioLogado = localStorage.getItem('usuario_logado') || 'Sistema';
+    e.stopPropagation();
 
     if (!pdsdigidata) return alert("Por favor, insira o número da PDS.");
     
-    const novaDemanda = {
-      pdsdigidata, 
-      pdscliente, 
-      responsavel, 
-      cliente, 
-      abertura,
-      //analisado, 
-      estado, 
-      //testes, 
-      //pf, 
-      sgat, 
-      fim, 
-      faturado, 
-      observacao,
-      situacao: estado, 
-      criadoPor: usuarioLogado, 
-      dataRegistro: new Date().toLocaleString(), 
-      ultimaAlteracao: new Date().toISOString()
+    const dataFormatada = tratarDataParaBanco(abertura);
+    const statusLimpo = estado || 'novo';
+
+    // payload estruturado perfeitamente para o back-end receber e rodar o insertDemanda
+    const payloadEnvio = {
+      demanda: {
+        PDSDIGIDATA: String(pdsdigidata).trim(), 
+        PDSCLIENTE: String(pdscliente).trim() || '-', 
+        RESPONSAVEL: String(responsavel).trim() || '-', 
+        CLIENTE: String(cliente) || '-', 
+        ABERTURA: dataFormatada,
+        ESTADO: statusLimpo,
+        PF: '0', 
+        FIM: '-', 
+        SGAT: String(sgat).trim() || '-', 
+        FATURADO: '-',
+        ANALISADO: '-'
+      },
+      anotacao: {
+        PREVISAO: '-',
+        ENTREGA: '-',
+        TESTES: '0',
+        SITUACAO: statusLimpo,
+        OBSERVACAO: String(observacao).trim() || '-'
+      },
+      meta: {
+        ALTERADOPOR: String(usuarioLogado),
+        DATAREGISTRO: new Date().toISOString()
+      }
     };
 
-    // 2. Salvar como um ARRAY de histórico    
-    const historicoInicial = [novaDemanda];
+    try {
+      const response = await fetch('http://10.15.22.19:2000/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payloadEnvio),
+      });
 
-    localStorage.setItem(`demanda_${pdsdigidata}`, JSON.stringify(historicoInicial));
-    
-    alert(`Sucesso! Demanda registrada por: ${usuarioLogado}`);
-    router.push('/dashboard');
+      if (response.ok) {
+        alert("Sucesso! Nova demanda gravada com êxito no Banco de Dados.");
+        router.push('/dashboard');
+        return;
+      }
+
+      const textoErroServidor = await response.text();
+      alert(`Erro no Servidor (${response.status}): ${textoErroServidor}`);
+
+    } catch (error) {
+      alert(`Erro de conexão: Não foi possível alcançar a API. ${error.message}`);
+    }
   };
 
   return (
@@ -120,7 +151,7 @@ export default function Cadastrar() {
             <h1>Cadastro Demanda</h1>
             <p>DIGIDATA • Gerenciamento de Fluxo Operacional</p>
             <p style={{ fontSize: '12px', color: '#666', marginTop: '5px' }}>
-              Usuário(a): <strong>{localStorage.getItem('usuario_logado') || 'Sistema'}</strong>
+              Usuário(a): <strong>{usuarioLogado}</strong>
             </p>
           </header>
 
@@ -154,12 +185,7 @@ export default function Cadastrar() {
                 <label>Data abertura PDS:</label>
                 <input type="date" value={abertura} onChange={(e) => setAbertura(e.target.value)} />
               </div>
-{/*
-              <div className="campo">
-                <label>Analisado pela Digidata em:</label>
-                <input type="date" value={analisado} onChange={(e) => setAnalisado(e.target.value)} />
-              </div>
-*/}
+
               <div className="campo">
                 <label>Estado:</label>
                 <select className="select-customizado" value={estado} onChange={(e) => setEstado(e.target.value)} required>
@@ -175,35 +201,7 @@ export default function Cadastrar() {
                   <option value="retorno">Retorno</option>
                 </select>
               </div>
-{/*
-              <div className="campo">
-                <label>Quantidade de testes:</label>
-                <select className="select-customizado" value={testes} onChange={(e) => setTestes(e.target.value)}>
-                  <option value="">Selecione</option>
-                  {[...Array(16).keys()].map(n => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </div>
 
-              <div className="campo">
-                <label>PFs:</label>
-                <input type="text" value={pf} onChange={(e) => setPf(e.target.value)} placeholder="0" />
-              </div>
-
-              <div className="campo">
-                <label>OS SGAT:</label>
-                <input type="text" value={sgat} onChange={(e) => setSgat(e.target.value)} placeholder="-" />
-              </div>
-
-              <div className="campo">
-                <label>PDS finalizado em:</label>
-                <input type="date" value={fim} onChange={(e) => setFim(e.target.value)} />
-              </div>
-
-              <div className="campo">
-                <label>PDS faturado em:</label>
-                <input type="date" value={faturado} onChange={(e) => setFaturado(e.target.value)} />
-              </div>
-*/}
               <div className="campo campo-cheio">
                 <label>Observação:</label>
                 <textarea value={observacao} onChange={(e) => setObservacao(e.target.value)} placeholder="Detalhes..." rows={5} />
@@ -222,14 +220,13 @@ export default function Cadastrar() {
           <h2>Últimas Atualizações</h2>
           <div className="lista-recentes">
             {ultimasAtualizacoes.length > 0 ? (
-              ultimasAtualizacoes.map((item) => (
-                <div key={item.pdsdigidata} className="recent-card-link" onClick={() => router.push(`/visualizar?pds=${item.pdsdigidata}`)}>
+              ultimasAtualizacoes.map((item, idx) => (
+                <div key={idx} className="recent-card-link" onClick={() => router.push(`/visualizar?pds=${item.pdsdigidata || item.PDSDIGIDATA}`)}>
                   <RecentCard 
-                    id={item.pdsdigidata} 
-                    status={item.situacao || item.estado} 
-                    //data={formatarData(item.analisado || item.abertura)} 
-                    data={formatarData(item.abertura)} 
-                    dotClass={item.estado?.toLowerCase().replace(/\s+/g, '-')} 
+                    id={item.pdsdigidata || item.PDSDIGIDATA} 
+                    status={item.situacao || item.SITUACAO || item.estado || item.ESTADO} 
+                    data={formatarDataExibicao(item.abertura || item.ABERTURA)} 
+                    dotClass={String(item.estado || item.ESTADO || '').toLowerCase().replace(/\s+/g, '-')} 
                   />
                 </div>
               ))
@@ -243,16 +240,17 @@ export default function Cadastrar() {
   );
 }
 
-// Sub-componente interno
 function RecentCard({ id, status, data, dotClass }) {
   return (
     <div className="card-recente">
       <div className="card-header">
-        <span className="pds-tag">PDS #{id}</span>
-        <span className={`status-dot ${dotClass}`}></span>
+        <span className="pds-tag" title={`PDS #${id}`}>
+          {id}
+        </span>
+        <span className={`status-dot ${dotClass}`} title={`Status: ${status}`}></span>
       </div>
       <div className="card-body">
-        <p><strong>Estado:</strong> {status}</p>
+        <p title={status}><strong>Estado:</strong> {status}</p>
         <p><strong>Data:</strong> {data}</p>
       </div>
     </div>
