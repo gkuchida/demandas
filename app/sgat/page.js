@@ -158,7 +158,7 @@ export default function SGAT() {
               <p>Listagem de PDS Mantis relacionados à OS de faturamento (SGAT)</p>
             </div>
             
-            <div className="input-busca" style={{ maxWidth: '300px' }}>
+            <div className="input-busca" >
               <Search size={18} />
               <input 
                 type="text"
@@ -173,8 +173,8 @@ export default function SGAT() {
 
         <section className="grid-sgat">
           {loading ? (
-            <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '100px', color: '#1e293b' }}>
-              <Loader2 className="animate-spin" size={40} style={{ margin: '0 auto 15px auto', color: '#2563eb' }} />
+            <div>
+              <Loader2 className="animate-spin" size={40}/>
               <p>Consultando banco de dados e organizando OSs...</p>
             </div>
           ) : idsFiltrados.length > 0 ? (
@@ -201,10 +201,10 @@ export default function SGAT() {
                     {osAgrupadas[idGrupo].demandas.map((d, idx) => (
                       <tr key={idx}>                                    
                         <td>{idx + 1}</td>
-                        <td className="pds-numero" style={{ fontWeight: '600' }}>{d.pdsdigidata}</td>
+                        <td className="pds-numero">{d.pdsdigidata}</td>
                         <td className="data-col">{formatarData(d.abertura)}</td>
                         <td className="data-col">{formatarData(d.fim)}</td>
-                        <td className="pf-valor" style={{ textAlign: 'right' }}>{d.pf || '0'}</td>
+                        <td className="pf-valor">{d.pf || '0'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -212,9 +212,7 @@ export default function SGAT() {
               </div>
             ))
           ) : (
-            <p style={{ gridColumn: '1/-1', textAlign: 'center', padding: '50px', color: '#666' }}>
-              Nenhuma Ordem de Serviço válida encontrada para "{busca}".
-            </p>
+            <p>Nenhuma Ordem de Serviço válida encontrada para "{busca}". </p>
           )}
         </section>
       </main>

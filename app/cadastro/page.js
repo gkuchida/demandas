@@ -7,9 +7,7 @@ import './estilo.css';
 import { useRouter } from 'next/navigation';
 
 export default function Cadastrar() {
-  const router = useRouter();
-
-  // --- ESTADOS DO FORMULÁRIO ---
+  const router = useRouter();  
   const [pdsdigidata, setPdsDigidata] = useState('');
   const [pdscliente, setPdsCliente] = useState('');
   const [responsavel, setResponsavel] = useState('');
@@ -20,8 +18,7 @@ export default function Cadastrar() {
   const [observacao, setObservacao] = useState('');
   const [demandasParaSidebar, setDemandasParaSidebar] = useState([]);
   const [usuarioLogado, setUsuarioLogado] = useState('Sistema');
-
-  // --- CARREGAMENTO DE DADOS INICIAIS ---
+  
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const usuario = localStorage.getItem('usuario_logado') || 'Sistema';
@@ -29,8 +26,7 @@ export default function Cadastrar() {
     }
 
     const carregarDadosSidebar = async () => {
-      try {
-        // Puxa da rota raiz do back-end para listar na barra lateral
+      try {        
         const response = await fetch('http://10.15.22.19:2000/');
         if (response.ok) {
           const dados = await response.json();
@@ -50,8 +46,7 @@ export default function Cadastrar() {
     
     carregarDadosSidebar();
   }, []);
-
-  // --- LÓGICA DA SIDEBAR ---
+  
   const ultimasAtualizacoes = [...demandasParaSidebar]
     .sort((a, b) => new Date(b.abertura || 0) - new Date(a.abertura || 0))
     .slice(0, 5);
@@ -71,8 +66,7 @@ export default function Cadastrar() {
     if (partes.length !== 3) return dataStr;
     return `${partes[2]}/${partes[1]}/${partes[0]}`;
   };
-
-  // --- FUNÇÕES DE AÇÃO ---
+  
   const handleLimpar = () => {
     setPdsDigidata(''); setPdsCliente(''); setResponsavel('');
     setCliente(''); setAbertura(''); setEstado(''); setSgat(''); setObservacao('');
@@ -88,13 +82,12 @@ export default function Cadastrar() {
     
     const dataFormatada = tratarDataParaBanco(abertura);
     const statusLimpo = estado || 'novo';
-
-    // payload estruturado perfeitamente para o back-end receber e rodar o insertDemanda
+    
     const payloadEnvio = {
       demanda: {
         PDSDIGIDATA: String(pdsdigidata).trim(), 
         PDSCLIENTE: String(pdscliente).trim() || '-', 
-        RESPONSAVEL: String(responsavel).trim() || '-', 
+        RESPONSAVEL: String(responsavel) || '-', 
         CLIENTE: String(cliente) || '-', 
         ABERTURA: dataFormatada,
         ESTADO: statusLimpo,
@@ -150,9 +143,7 @@ export default function Cadastrar() {
           <header className="page-header">
             <h1>Cadastro Demanda</h1>
             <p>DIGIDATA • Gerenciamento de Fluxo Operacional</p>
-            <p style={{ fontSize: '12px', color: '#666', marginTop: '5px' }}>
-              Usuário(a): <strong>{usuarioLogado}</strong>
-            </p>
+            <p className="page-header-p">Usuário(a): <strong>{usuarioLogado}</strong></p>
           </header>
 
           <form onSubmit={handleSalvar} className="formulario-demanda">
@@ -169,7 +160,33 @@ export default function Cadastrar() {
 
               <div className="campo">
                 <label>Analista responsável Celepar:</label>
-                <input type="text" value={responsavel} onChange={(e) => setResponsavel(e.target.value)} placeholder="-" />
+                <select 
+                  className="select-customizado"
+                  value={responsavel} 
+                  onChange={(e) => setResponsavel(e.target.value)}
+                  required
+                >
+                  <option value="" disabled>Selecione o responsável</option>
+                  <option value="1">Alisson</option>
+                  <option value="2">André</option>
+                  <option value="3">Daniel</option>
+                  <option value="4">Deam</option>
+                  <option value="5">Eiji</option>
+                  <option value="6">Gláucia</option>
+                  <option value="7">Igor</option>
+                  <option value="8">Jean</option>
+                  <option value="9">Jefferson</option>
+                  <option value="10">Julio</option>
+                  <option value="11">Laurence</option>
+                  <option value="12">Lisiane</option>
+                  <option value="13">Marcelo</option>
+                  <option value="14">Mayco</option>
+                  <option value="15">Morio</option>
+                  <option value="16">Nivaldo</option>
+                  <option value="17">Robson</option>
+                  <option value="18">Rony</option>
+                  <option value="19">Rosângela</option>
+                </select>
               </div>
 
               <div className="campo">

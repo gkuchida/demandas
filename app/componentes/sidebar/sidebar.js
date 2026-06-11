@@ -3,14 +3,14 @@
 import React, { useState, useEffect } from 'react';
 import { 
   UserCircle, PlusCircle, RefreshCw, ScanEye, FileUp,
-  LogOut, Home, ClipboardList, FileBarChart2, Trash2 
+  LogOut, Home, ClipboardList, FileBarChart2, FileSpreadsheet 
 } from 'lucide-react';
 import { SidebarItem } from './sidebaritem';
 import { useRouter } from 'next/navigation';
 
 export default function Sidebar() {
   const [estaLogado, setEstaLogado] = useState(false);
-  // 👇 NOVO: Estado para controlar se o usuário logado tem permissão de escrita (Glaucia)
+  
   const [podeEditar, setPodeEditar] = useState(false);
   const router = useRouter();
 
@@ -19,7 +19,7 @@ export default function Sidebar() {
     const permissao = localStorage.getItem('permite_editar');
     
     setEstaLogado(!!usuario);
-    // Só permite editar se a flag for exatamente 'true'
+    
     setPodeEditar(permissao === 'true');
   }, []);
 
@@ -30,8 +30,7 @@ export default function Sidebar() {
         {!estaLogado ? (          
           <SidebarItem icon={UserCircle} href="/usuario" label="Login" />
         ) : (          
-          <>
-            {/* 👇 TRAVA DE SEGURANÇA: O botão Cadastrar só renderiza se podeEditar for true */}
+          <>            
             {podeEditar && (
               <SidebarItem icon={PlusCircle} href="/cadastro" label="Cadastrar" />
             )}
@@ -41,6 +40,7 @@ export default function Sidebar() {
             <SidebarItem icon={ClipboardList} href="/listar" label="Listar todos" />
             {/*<SidebarItem icon={Trash2} href="/excluir" label="Excluir registro" />*/}
             <SidebarItem icon={FileBarChart2} href="/sgat" label="SGAT" />
+            <SidebarItem icon={FileSpreadsheet} href="/relatorio" label="Gerar Relatório" />
             
             {/* Ajustado para limpar todo o lixo do localStorage ao sair */}
             <div onClick={() => { 

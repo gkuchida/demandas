@@ -1,12 +1,22 @@
-.atualizar-wrapper {
+  .atualizar-wrapper {
     padding: 20px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 20px; 
+    background: #e2e8f0;
   }
   
-  /* DIV SUPERIOR*/
+  .atualiza-h2{
+    color: #2F4F7F;
+  }
+
+  .atualizacao-h2{
+    margin-bottom: 20px;
+    color: #3B5B8A;
+    font-size: 20px;
+  }
+
   .busca-bar {
     width: 100%;
     max-width: 900px;
@@ -36,11 +46,10 @@
     outline: none;
   }
   
-  /* DIV INFERIOR*/
   .dados-container {
     width: 100%;
     max-width: 900px;
-    background: #ffffff;
+    background: #edf2f7;
     min-height: 400px; 
     padding: 30px;
     border-radius: 8px;
@@ -48,7 +57,6 @@
     transition: all 0.3s ease;
   }
   
-  /* GRID DE CAMPOS */
   .grid-campos {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -69,10 +77,10 @@
     width: 100%;
     padding: 10px;
     border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    border-radius: 6px;    
+    cursor: not-allowed;
   }
   
-  /* RODAPÉ DE BOTÕES */
   .rodape-botoes {
     margin-top: 40px;
     padding-top: 20px;
@@ -93,14 +101,21 @@
     font-weight: bold;
     color: white;
   }
+
+  .rodape-botoes p{
+    font-Size: 12px;
+    color: #666;
+    margin-bottom: 10px;
+    width: 100%;
+    text-align: center;
+  }
   
   /* CORES DOS BOTÕES */
   .btn-azul { background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
   .btn-verde { background: #22c55e; }
   .btn-cinza { background: #64748b; }
   .btn-vermelho { background: #ef4444; }
-  
-  /* ESTADO VAZIO */
+    
   .empty-state {
     display: flex;
     flex-direction: column;

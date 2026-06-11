@@ -4,21 +4,24 @@
     width: 100%;
     padding-left: 80px; 
     min-height: 100vh;
+    background: #e2e8f0;
   }
   
   /* LAYOUT DE DUAS COLUNAS NO CENTRO */
   .main-layout {
     display: grid;
     grid-template-columns: 1fr 350px; 
-    gap: 30px;
+    gap: 20px;
     width: 100%;
     padding: 40px;
     align-items: start;
+    background: #e2e8f0;
+    margin-right: 150px;
   }
   
   /* ÁREA DO FORMULÁRIO */
   .coluna-cadastro {
-    background: white;
+    background: #f8fafc;
     padding: 40px;
     border-radius: 12px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
@@ -28,6 +31,12 @@
     margin-bottom: 30px;
     border-bottom: 2px solid #f0f2f5;
     padding-bottom: 15px;
+  }
+
+  .page-header-p{
+    font-size: 12px;
+    color: #666;
+    margin-top: 5px;
   }
   
   .grid-form {
@@ -104,12 +113,13 @@
   
   /* COLUNA DE ATUALIZAÇÕES (DIREITA) */
   .coluna-recentes {
-    background: white;
-    padding: 25px;
+    background: #f8fafc;
+    padding: 20px;
     border-radius: 12px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     position: sticky;
-    top: 40px;
+    top: 0px;
+    height: 720px;
   }
 
   .card-recente {
@@ -117,7 +127,7 @@
     border: 1px solid #e2e8f0;
     border-radius: 8px;
     padding: 15px;
-    margin-bottom: 16px;
+    margin-bottom: 6px;
   }
   
   .pds-tag {
@@ -234,7 +244,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  flex: 1; /* Ocupa todo o espaço disponível empurrando a bolinha */
+  flex: 1; 
 }
 
 /* Bolinha de Status */
@@ -242,8 +252,8 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: #cbd5e1; /* Cor padrão cinza */
-  flex-shrink: 0; /* Impede a bolinha de esmagar se o texto for grande */
+  background-color: #cbd5e1; 
+  flex-shrink: 0;
 }
 
 /* Corpo do Card */
@@ -261,7 +271,7 @@
   line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis; /* Evita que descrições gigantes deformem a altura do card */
+  text-overflow: ellipsis; 
 }
 
 .card-body p strong {
@@ -269,9 +279,9 @@
   margin-right: 4px;
 }
 
-/* CORES DINÂMICAS PARA AS BOLINHAS DE STATUS (Baseado na classe dotClass) */
-.status-dot.novo, .status-dot.atribuido { background-color: #3182ce; } /* Azul */
-.status-dot.homologacao, .status-dot.admitido { background-color: #dd6b20; } /* Laranja */
-.status-dot.homologado, .status-dot.resolvido { background-color: #38a169; } /* Verde */
-.status-dot.atrasado, .status-dot.cancelado { background-color: #e53e3e; } /* Vermelho */
-.status-dot.paralisado { background-color: #718096; } /* Cinza Escuro */
+/* CORES DINÂMICAS PARA AS BOLINHAS DE STATUS*/
+.status-dot.novo, .status-dot.atribuido { background-color: #3182ce; } 
+.status-dot.homologacao, .status-dot.admitido { background-color: #dd6b20; } 
+.status-dot.homologado, .status-dot.resolvido { background-color: #38a169; } 
+.status-dot.atrasado, .status-dot.cancelado { background-color: #e53e3e; } 
+.status-dot.paralisado { background-color: #718096; } 

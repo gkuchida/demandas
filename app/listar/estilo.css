@@ -1,3 +1,7 @@
+.container-main{
+  display: flex;
+}
+
 /* Layout Geral */
 .lista-wrapper {
   flex: 1;
@@ -7,6 +11,7 @@
   box-sizing: border-box;
   overflow: hidden; 
   margin-left: 100px;
+  flex-grow: 1;  
 }
 
 /* Header */
@@ -28,24 +33,29 @@
 
 /* Barra de Busca */
 .input-busca {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: flex; 
+  align-items: center;          
   background-color: #f1f5f9;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
-  padding: 4px 14px;
-  width: 400px;
+  width: 320px;
+  max-width: 100%;             
   height: 40px;
+  margin: 0; 
+  box-sizing: border-box;      
+  color: #64748b;
 }
 
 .input-busca input {
   border: none;
   outline: none;
   width: 100%;
+  height: 100%;                
   font-size: 14px;
   color: #334155;
-  background: #f1f5f9;
+  background: transparent;     
+  padding: 0 10px;             
+  box-sizing: border-box;  
 }
 
 /* Estrutura Split */
@@ -64,16 +74,16 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  box-sizing: border-box;
+  box-sizing: border-box; 
 }
 
-/* Estilo do novo cabeçalho das colunas da esquerda */
+/* Cabeçalho das colunas da esquerda */
 .lista-colunas-header {
   display: flex;
   justify-content: space-between;
   padding: 0 8px 10px 4px;
   border-bottom: 2px solid #e2e8f0;
-  margin-bottom: 12px;
+  margin-bottom: 12px;   
 }
 
 .lista-colunas-header span {
@@ -82,7 +92,148 @@
   color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  flex: 1;
+  flex: 1;  
+}
+
+.lista-wrapper{
+  flex-grow: 1;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.lista-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 15px;
+  box-sizing: border-box;
+}
+
+.titulo-secao{
+  flex-shrink: 0;
+}
+
+.titulo-h1{
+  margin: 0;
+  line-height: 1.2;
+}
+
+.titulo-span{
+  font-size: 12px;
+  color: #64748b;
+  display: block;
+  margin-top: 4px;
+}
+
+.container-ordenacao{
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.select-ordenacao-container{   
+    display: flex;
+    align-items: center;
+    background: #f1f5f9; 
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    width: 290px;
+    box-sizing: border-box;
+    height: 40px;
+    color: #64748b;
+    margin-right: 4px;
+    flex-shrink: 0;
+}
+
+.container-select{   
+    background: transparent;
+    border: none;
+    padding: 0 4px;
+    font-Size: 13px;
+    font-weight: 500;
+    color: #334155;
+    outline: none; 
+    cursor: pointer;
+    flex-grow: 1 ;  
+}
+
+.container-ordenacao-button{  
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 6px; 
+    cursor: pointer;
+    color: #475569; 
+    flex-shrink: 0;
+    min-width: 46px;  
+}
+
+.container-seletor{ 
+  display: flex; 
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  background: #fafafa;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #f1f5f9;  
+}
+
+.container-seletor span{
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 5px;
+}
+
+.container-seletor button{  
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid;  
+  transition: all 0.2s;  
+}
+
+.container-seletor-resp{  
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    background: #fafafa;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #f1f5f9;
+}
+
+.container-seletor-resp span{
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 5px;
+}
+
+.container-seletor-resp button{
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid;
+  transition: all 0.2s;
 }
 
 /* Sub-container que vai controlar o scroll de forma limpa */
@@ -90,12 +241,33 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  overflow-y: auto;   /* Scroll vertical ativo */
-  overflow-x: hidden;  /* Proibido scroll horizontal embaixo */
+  overflow-y: auto;   
+  overflow-x: hidden;  
   padding-right: 6px;
-  height: 100%;
+  height: 100%; 
 }
 
+.scroll-cards-int{
+  text-align: center;
+  padding: 40px;
+  color: #64748b;
+}
+
+.scroll-cards-int p{
+  text-align: center;
+  padding: 20px;
+  color: #64748b;
+  font-Size: 13px
+}
+
+.animate-spin{
+  margin: 0 auto 10px auto;
+  color: #2563eb;
+}
+
+.animate-spin p{
+  font-size: 13px;
+}
 /* Card de cada demanda */
 .card-demanda {
   background: #ffffff;
@@ -129,10 +301,11 @@
 }
 
 /* Linha 2 do card: Situação à direita */
-.card-demanda-footer {
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
+.card-demanda-footer {  
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
 }
 
 /* Badges Coloridos */
@@ -155,17 +328,18 @@
 .badge-situacao.semteste { background-color: #d97706; color: #451a03; }
 
 
-/* LADO DIREITO: Detalhes (60%) */
+/* LADO DIREITO: Detalhes */
 .painel-detalhes {
-  flex: 1; 
-  background-color: #ffffff;
+  flex: 1 1 55%; 
+  background-color: #f1f5f9;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
-  padding: 24px;
+  padding: 20px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
   height: 100%;
   overflow-y: auto;
-  box-sizing: border-box;
+  box-sizing: border-box; 
+  border-radius: 12px;  
 }
 
 /* Cabeçalho do Detalhe */
@@ -173,9 +347,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #cbd5e1;
   padding-bottom: 12px;
+}
+
+.detalhes-int{
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .detalhes-header h2 {
@@ -185,11 +365,11 @@
   margin: 0;
 }
 
-.btn-fechar-detalhe {
+.btn-fechar-detalhe {   
   background: none;
   border: none;
   cursor: pointer;
-  color: #64748b;
+  color: #2563eb;
   padding: 6px;
   border-radius: 6px;
   display: flex;
@@ -244,6 +424,50 @@
   font-weight: 600;
   color: #334155;
   display: inline-block;
+}
+
+/* Container que junta a coluna da esquerda e da direita */
+.detalhes-linha-info {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* Coluna da esquerda (com tamanho fixo para alinhar o grid) */
+.detalhes-coluna-fixa {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px; /* Mantido conforme seu inline, mas pode remover se achar redundante com o pai */
+  width: 350px;
+  flex-shrink: 0;
+}
+
+/* Coluna da direita (conteúdo flui naturalmente) */
+.detalhes-coluna-fluida {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Estilização universal para as etiquetas (labels) */
+.detalhes-label {
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Variante menor para labels específicas se necessário (ex: responsável) */
+.detalhes-label-sm {
+  font-size: 14px;
+  margin: 0;  
+}
+
+/* Estilização universal para os textos de dados/valores */
+.detalhes-valor {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2563eb;
 }
 
 .obs-container {

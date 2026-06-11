@@ -26,8 +26,8 @@
 .logout-wrapper {
     cursor: pointer;
     width: 100%;
-  }
+}
   
-  .logout-wrapper:hover {
-    filter: brightness(1.2);
-  }
+.logout-wrapper:hover {
+filter: brightness(1.2);
+}

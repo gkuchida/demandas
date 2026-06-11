@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Search, X, Loader2, ArrowUpDown, Pencil } from 'lucide-react';
+import { Search, X, Loader2, ArrowUpDown, Pencil, Filter, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Sidebar from '../componentes/sidebar/sidebar';
 import './estilo.css';
@@ -14,10 +14,10 @@ export default function Listar() {
   const [itemSelecionado, setItemSelecionado] = useState(null);  
   const [ordenacao, setOrdenacao] = useState({ campo: 'todos', direcao: 'desc' });
   
-  // Estado para verificar se o usuário logado tem permissão de edição
+  const [filtroEstado, setFiltroEstado] = useState('TODOS');
+  const [filtroResponsavel, setFiltroResponsavel] = useState('TODOS');
   const [podeEditar, setPodeEditar] = useState(false);
 
-  // Carrega as permissões do localStorage de forma segura no Client
   useEffect(() => {
     const permissao = localStorage.getItem('permite_editar');
     setPodeEditar(permissao === 'true');
@@ -53,22 +53,15 @@ export default function Listar() {
     carregarDadosDoBanco();
   }, []);
 
-  // 👇 CORRIGIDO: Nome alterado de obtenerClasseBadge para obterClasseBadge para matar o erro do print!
   const obterClasseBadge = (situacao) => {
     const texto = String(situacao || '').toLowerCase();
-  
-    // 1. Verificações específicas primeiro
     if (texto.includes('sem prazo') || texto.includes('novo prazo')) return 'semprazo';
     if (texto.includes('sem analise') || texto.includes('sem análise')) return 'semanalise';
     if (texto.includes('homologa')) return 'homologacao';
     if (texto.includes('atrasado')) return 'atrasado';
     if (texto.includes('resolvido')) return 'resolvido';
     if (texto.includes('aguardando celepar testar')) return 'semteste';
-  
-    // 2. Verificação genérica por último
     if (texto.includes('novo')) return 'novo';
-  
-    // 3. Caso não caia em nenhuma das opções acima
     return 'padrao';
   };
 
@@ -85,6 +78,32 @@ export default function Listar() {
     }
     return dataStr;
   };
+  
+  const formatarNomeEstado = (valorEstado) => {
+    const valorCru = String(valorEstado || '').trim();
+    if (!valorCru || valorCru === '-' || valorCru === '--') return '-';
+    
+    const termo = valorCru
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "") // Remove acentos
+      .replace(/[^a-z]/g, "");         // Remove espaços e caracteres especiais
+    
+    if (termo.includes('homologacao') || termo.includes('homologado')) {
+      if (termo === 'homologado') return 'Homologado';
+      return 'Em homologação';
+    }
+    if (termo.includes('teste')) return 'Em teste';
+    if (termo === 'resolvido') return 'Resolvido';
+    if (termo === 'atribuido') return 'Atribuído';
+    if (termo === 'admitido') return 'Admitido';
+    if (termo === 'retorno') return 'Retorno';
+    if (termo === 'novo') return 'Novo';
+    if (termo === 'cancelado') return 'Cancelado';
+    if (termo === 'paralisado') return 'Paralisado';
+    
+    return valorCru.charAt(0).toUpperCase() + valorCru.slice(1);
+  };
 
   const mudarOrdenacao = (campo) => {
     setOrdenacao(prev => {
@@ -95,22 +114,84 @@ export default function Listar() {
     });
   };
 
-  // 1. APLICA O FILTRO DE BUSCA
+  const removerAcentosETermo = (texto) => {
+    return String(texto || '')
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toUpperCase();
+  };
+
+  // Mapeamento de chaves limpas para os botões do topo funcionarem
+  const listaEstadosOficiais = [
+    { label: 'Resolvido', chave: 'RESOLVIDO' },
+    { label: 'Em Homologação', chave: 'HOMOLOGACAO' },
+    { label: 'Homologado', chave: 'HOMOLOGADO' },
+    { label: 'Em Teste', chave: 'TESTE' },
+    { label: 'Admitido', chave: 'ADMITIDO' },
+    { label: 'Atribuído', chave: 'ATRIBUIDO' },
+    { label: 'Novo', chave: 'NOVO' },
+    { label: 'Retorno', chave: 'RETORNO' }
+  ];
+
+  // =========================================================================
+  // GERAÇÃO DA LISTA DE RESPONSÁVEIS SEM DUPLICADOS (AGRUPANDO ACENTOS/CAIXA)
+  // =========================================================================
+  const mapaResponsaveisUnicos = new Map();
+
+  demandasReais.forEach(item => {
+    const nomeOriginal = String(item.responsavel || '').trim();
+    
+    if (nomeOriginal === '' || nomeOriginal === '-' || nomeOriginal === '--') return;
+
+    // Chave de comparação idêntica (ex: "ANDRÉ" e "Andre" viram "ANDRE")
+    const chaveLimpa = removerAcentosETermo(nomeOriginal);
+
+    if (!mapaResponsaveisUnicos.has(chaveLimpa)) {
+      mapaResponsaveisUnicos.set(chaveLimpa, nomeOriginal);
+    } else {
+      // Se já existe, mas a versão atual tem acento, prefere exibir com acento no botão
+      const temAcento = /[\u00c0-\u00ff]/.test(nomeOriginal);
+      if (temAcento) {
+        mapaResponsaveisUnicos.set(chaveLimpa, nomeOriginal);
+      }
+    }
+  });
+
+  const listaResponsaveisOficiais = Array.from(mapaResponsaveisUnicos.values())
+    .sort((a, b) => a.localeCompare(b));
+
+
+  // =========================================================================
+  // FILTRAGEM TRIPLA (ESTADO, RESPONSÁVEL E BUSCA POR TEXTO)
+  // =========================================================================
   const filtradas = demandasReais.filter(item => {
-    const termo = busca.toLowerCase().trim();
+    const estadoDoItemLimpo = removerAcentosETermo(item.estado);
+    const respDoItemLimpo = removerAcentosETermo(item.responsavel);
+
+    if (filtroEstado !== 'TODOS') {
+      if (!estadoDoItemLimpo.includes(filtroEstado)) {
+        return false;
+      }
+    }
+
+    if (filtroResponsavel !== 'TODOS' && respDoItemLimpo !== removerAcentosETermo(filtroResponsavel)) {
+      return false;
+    }
+
+    const termo = removerAcentosETermo(busca);
     if (!termo) return true;
 
     return (
-      String(item.pdsdigidata || '').toLowerCase().includes(termo) ||
-      String(item.cliente || '').toLowerCase().includes(termo) ||
-      String(item.responsavel || '').toLowerCase().includes(termo) ||
-      String(item.estado || '').toLowerCase().includes(termo) ||
-      String(item.situacao || '').toLowerCase().includes(termo) ||
-      String(item.observacao || '').toLowerCase().includes(termo)
+      removerAcentosETermo(item.pdsdigidata).includes(termo) ||
+      removerAcentosETermo(item.cliente).includes(termo) ||
+      removerAcentosETermo(item.responsavel).includes(termo) ||
+      removerAcentosETermo(item.estado).includes(termo) ||
+      removerAcentosETermo(item.situacao).includes(termo) ||
+      removerAcentosETermo(item.observacao).includes(termo)
     );
   });
 
-  // 2. APLICA A ORDENAÇÃO DINÂMICA
   const filtradasETestadas = [...filtradas].sort((a, b) => {
     let valorA = '';
     let valorB = '';
@@ -128,7 +209,10 @@ export default function Listar() {
         valorA = String(a.situacao || '').trim();
         valorB = String(b.situacao || '').trim();
         break;
-     
+      case 'estado':
+        valorA = String(a.estado || '').trim();
+        valorB = String(b.estado || '').trim();
+        break;
       default:
         valorA = String(a.pdsdigidata || '').trim();
         valorB = String(b.pdsdigidata || '').trim();
@@ -146,115 +230,131 @@ export default function Listar() {
   });
 
   return (
-    <div style={{ display: 'flex' }}>
+    <div className="container-main">
       <Sidebar />
       
       <main className="lista-wrapper">
-        <header className="lista-header" style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
-          width: '100%', 
-          marginBottom: '20px', 
-          boxSizing: 'border-box' 
-        }}>
+        
+        {/* HEADER PRINCIPAL */}
+        <header className="lista-header">
           
-          <div className="titulo-secao" style={{ flexShrink: 0 }}>
-            <h1 style={{ margin: 0, lineHeight: '1.2' }}>Todas as demandas</h1>
-            <span style={{ fontSize: '12px', color: '#64748b', display: 'block', marginTop: '4px' }}>
-              {busca.trim() !== "" 
-                ? `${filtradasETestadas.length} de ${demandasReais.length} filtrados` 
-                : `${demandasReais.length} itens listados`
-              }
+          <div className="titulo-secao">
+            <h1 className="titulo-h1">Todas as demandas</h1>
+            <span className="titulo-span">
+              {`${filtradasETestadas.length} de ${demandasReais.length} encontrados`}
             </span>
           </div>
           
-          <div style={{ margin: '0 auto', flexShrink: 0 }}>
-            <div className="select-ordenacao-container" style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              background: '#f1f5f9', 
-              padding: '0 8px', 
-              borderRadius: '8px', 
-              border: '1px solid #cbd5e1', 
-              width: '290px', 
-              boxSizing: 'border-box', 
-              height: '40px' 
-            }}>
-              <ArrowUpDown size={14} style={{ color: '#64748b', marginRight: '4px', flexShrink: 0 }} />
-              <select 
+          <div className="container-ordenacao">
+            <div className="select-ordenacao-container">
+              <ArrowUpDown size={14} />
+              <select className="container-select"
                 value={ordenacao.campo}
-                onChange={(e) => mudarOrdenacao(e.target.value)}
-                style={{ 
-                  background: 'transparent', 
-                  border: 'none', 
-                  padding: '0 4px', 
-                  fontSize: '13px', 
-                  fontWeight: '500', 
-                  color: '#334155', 
-                  outline: 'none', 
-                  cursor: 'pointer', 
-                  flexGrow: 1 
-                }}
+                onChange={(e) => mudarOrdenacao(e.target.value)}                
               >
                 <option value="todos">Mostrar todos (Padrão)</option>
                 <option value="pds">Ordenar por: PDS</option>
-                <option value="situacao">Ordenar por: Situação</option>                
+                <option value="situacao">Ordenar por: Situação</option>                                
               </select>
               
               <button 
                 onClick={() => setOrdenacao(prev => ({ ...prev, direcao: prev.direcao === 'desc' ? 'asc' : 'desc' }))}
-                style={{ 
-                  background: '#ffffff', 
-                  border: '1px solid #e2e8f0', 
-                  borderRadius: '4px', 
-                  fontSize: '10px', 
-                  fontWeight: '700', 
-                  padding: '4px 6px', 
-                  cursor: 'pointer', 
-                  color: '#475569', 
-                  flexShrink: 0, 
-                  minWidth: '46px' 
-                }}
-                title="Inverter direção da ordenação"
+                className="container-ordenacao-button"                
               >
                 {ordenacao.direcao.toUpperCase()}
               </button>
             </div>
           </div>
 
-          <div style={{ marginRight: '40px', flexShrink: 0 }}>
-            <div className="input-busca" style={{ 
-              margin: 0, 
-              width: '320px', 
-              display: 'flex', 
-              alignItems: 'center', 
-              height: '40px', 
-              boxSizing: 'border-box' 
-            }}>
-              <Search size={16} style={{ color: '#64748b' }} />
+          <div >
+            <div className="input-busca">
+              <Search size={16} />
               <input 
                 type="text"
                 placeholder="Buscar por PDS, Cliente, Analista..." 
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                disabled={loading}
-                style={{ 
-                  width: '100%', 
-                  border: 'none', 
-                  outline: 'none', 
-                  background: 'transparent', 
-                  paddingLeft: '8px' 
-                }}
+                disabled={loading}                
               />
             </div>
           </div>
-
         </header>
 
+        {/* SELETOR DE ESTADOS RÁPIDOS */}
+        <div className="container-seletor" >
+          <span>
+            <Filter size={12} /> Filtrar Estado:
+          </span>
+
+          <button
+            onClick={() => setFiltroEstado('TODOS')}
+            style={{
+              borderColor: filtroEstado === 'TODOS' ? '#0F2043' : '#cbd5e1',
+              backgroundColor: filtroEstado === 'TODOS' ? '#334155' : '#fff', 
+              color: filtroEstado === 'TODOS' ? '#fff' : '#0EA5E9'
+            }}            
+          >
+            Todos os Estados
+          </button>
+
+          {listaEstadosOficiais.map((estado) => {
+            const ativo = filtroEstado === estado.chave;
+            return (
+              <button
+                key={estado.chave}
+                onClick={() => setFiltroEstado(estado.chave)}
+                style={{                  
+                  borderColor: ativo ? '#0F2043' : '#e2e8f0',
+                  backgroundColor: ativo ? '#334155' : '#fff',
+                  color: ativo ? '#fff' : '#0EA5E9',                  
+                }}
+              >
+                {estado.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* SELETOR DE RESPONSÁVEIS RÁPIDOS */}
+        <div className="container-seletor-resp">
+          <span>
+            <User size={12} /> Responsável:
+          </span>
+
+          <button
+            onClick={() => setFiltroResponsavel('TODOS')}
+            style={{             
+              borderColor: filtroResponsavel === 'TODOS' ? '#0EA5E9' : '#cbd5e1',
+              background: filtroResponsavel === 'TODOS' ? '#334155' : '#fff',
+              color: filtroResponsavel === 'TODOS' ? '#fff' : '#334155'              
+            }}
+          >
+            Todos os Responsáveis
+          </button>
+
+          {listaResponsaveisOficiais.map((nomeResp) => {
+            const ativo = removerAcentosETermo(filtroResponsavel) === removerAcentosETermo(nomeResp);
+            return (
+              <button
+                key={nomeResp}
+                onClick={() => setFiltroResponsavel(nomeResp)}
+                style={{                  
+                  borderColor: ativo ? '#0EA5E9' : '#e2e8f0',
+                  backgroundColor: ativo ? '#334155' : '#fff',
+                  color: ativo ? '#fff' : '#334155'                  
+                }}
+              >
+                {nomeResp}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* SEÇÃO PRINCIPAL SPLIT */}
         <div className="painel-split">
           
           {/* LADO ESQUERDO: Painel de Listagem */}
-          <section className="tabela-container-master">
+          <section className="tabela-container-master" >
             <div className="lista-colunas-header">
               <span>PDS Mantis</span>
               <span style={{ textAlign: 'right' }}> Situação</span>
@@ -262,9 +362,9 @@ export default function Listar() {
 
             <div className="scroll-cards-container">
               {loading ? (
-                <div style={{ textAlgin: 'center', padding: '40px', color: '#64748b' }}>
-                  <Loader2 className="animate-spin" size={24} style={{ margin: '0 auto 10px auto', color: '#2563eb' }} />
-                  <p style={{ fontSize: '13px' }}>Carregando demandas...</p>
+                <div className="scroll-cards-int">
+                  <Loader2 className="animate-spin" size={24} />
+                  <p>Carregando demandas...</p>
                 </div>
               ) : filtradasETestadas.length > 0 ? (
                 filtradasETestadas.map((item) => {
@@ -278,109 +378,120 @@ export default function Listar() {
                       <div className="card-demanda-nome">
                         {item.pdsdigidata}
                       </div>
-                      <div className="card-demanda-footer">                                              
+                      <div className="card-demanda-footer">                        
+                        <span className="card-pds-badge" style={{ fontSize: '12px', fontWeight: '500', color: '#94a3b8' }}>
+                          {formatarNomeEstado(item.estado)}
+                        </span>                        
                         <span className={`badge-situacao ${obterClasseBadge(item.situacao)}`}>
                           {item.situacao || 'Sem situação'}
                         </span>
                       </div>
+                      
                     </div>
                   );
                 })
               ) : (
-                <p style={{ textAlign: 'center', padding: '20px', color: '#64748b', fontSize: '13px' }}>
-                  Nenhuma demanda localizada.
-                </p>
+                <p>Nenhuma demanda localizada para o filtro selecionado.</p>
               )}
             </div>
           </section>
 
           {/* LADO DIREITO: Detalhes */}
           {itemSelecionado && (
-            <aside className="painel-detalhes">
+            <aside className="painel-detalhes" style={{display: itemSelecionado ? 'block' : 'flex', border: '1px solid #e2e8f0'}}> 
               <div className="detalhes-header">
-                <h2>Detalhes da Demanda</h2>
-                
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  
-                  {/* Trava aplicada: O botão do Lápis só renderiza se for a Glaucia */}
+                <h2>{itemSelecionado.pdsdigidata}</h2>
+                <div className="detalhes-int">
                   {podeEditar && (
                     <button 
                       className="btn-fechar-detalhe" 
-                      onClick={() => router.push(`/atualizar?pds=${itemSelecionado.pdsdigidata}`)}
-                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563eb' }}
+                      onClick={() => router.push(`/atualizar?pds=${itemSelecionado.pdsdigidata}`)}                      
                       title="Atualizar Demanda"
                     >
                       <Pencil size={18} />
                     </button>
                   )}
-
                   <button className="btn-fechar-detalhe" onClick={() => setItemSelecionado(null)}>
                     <X size={20} />
                   </button>
                 </div>
-              </div>
+              </div>                                           
 
-              <div className="detalhes-conteudo-lista">
-                <div className="detalhes-item">
-                  <label>Nome da Demanda (PDS)</label>
-                  <div style={{ fontSize: '15px', fontWeight: '700', color: '#1e293b', lineHeight: '1.4' }}>
-                    {itemSelecionado.pdsdigidata}
-                  </div>
-                </div>
-
-                <div className="detalhes-item">
-                  <label>Situação</label>
-                  <div>
-                    <span className={`badge-situacao ${obterClasseBadge(itemSelecionado.situacao)}`} style={{ fontSize: '12px', padding: '5px 14px' }}>
-                      {itemSelecionado.situacao}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="detalhes-linha-grid">
-                  <div className="detalhes-item">
-                    <label>Estado</label>
-                    <span>{itemSelecionado.estado || '-'}</span>
-                  </div>
-                  <div className="detalhes-item">
-                    <label>Data de Abertura</label>
-                    <span>{formatarData(itemSelecionado.abertura || itemSelecionado.pdsabertoem || '-')}</span>
-                  </div>
-                </div>
-
-                <div className="detalhes-linha-grid">
-                  <div className="detalhes-item">
-                    <label>Responsável</label>
-                    <span>{itemSelecionado.responsavel || '-'}</span>
-                  </div>
-                  <div className="detalhes-item">
-                    <label>Quantidade de Testes</label>
-                    <span>{itemSelecionado.testes || 0}</span>
-                  </div>
-                </div>
-
-                <div className="detalhes-linha-grid">
-                  <div className="detalhes-item">
-                    <label>PF (Pontos de Função)</label>
-                    <span style={{ fontWeight: '600' }}>{itemSelecionado.pf || itemSelecionado.pfs || '0'}</span>
-                  </div>
-                  <div className="detalhes-item">
-                    <label>OS SGAT</label>
-                    <div>
-                      <span className="detalhes-os-tag">
-                        {itemSelecionado.sgat || itemSelecionado.ossgat || '-'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="detalhes-item">
-                  <label>Observação</label>
-                  <div className="obs-container">
-                    {itemSelecionado.observacao || 'Nenhuma observação registrada.'}
-                  </div>
+              <div className="detalhes-linha-info">                             
+                <div className="detalhes-coluna-fixa">
+                  <label className='detalhes-label'>Estado: </label>
+                  <span className="detalhes-valor">{itemSelecionado.estado || '-'}</span>
+                </div>                            
+                <div className="detalhes-coluna-fluida">
+                  <label className="detalhes-label-sm">Situação: </label>
+                  <span className="detalhes-valor">{itemSelecionado.situacao || '-'}</span>
                 </div>
               </div>
+                
+              <div className="detalhes-linha-info">                             
+                <div className="detalhes-coluna-fixa">
+                  <label className='detalhes-label'>Data de Abertura: </label>
+                  <span className="detalhes-valor">{formatarData(itemSelecionado.abertura || itemSelecionado.pdsabertoem || '-')}</span>
+                </div>
+                <div className="detalhes-coluna-fluida">                           
+                  <label className='detalhes-label'>Responsável: </label>
+                  <span className="detalhes-valor">{itemSelecionado.responsavel || '-'}</span>
+                </div>
+              </div>
+
+              <div className="detalhes-linha-info">                             
+                <div className="detalhes-coluna-fixa">
+                  <label className='detalhes-label'>Analisado em: </label>
+                  <span className="detalhes-valor">{itemSelecionado.analisado || 0}</span>
+                </div>
+                <div className="detalhes-coluna-fluida">
+                  <label className='detalhes-label'>Previsão de entrega: </label>
+                  <span className="detalhes-valor">{itemSelecionado.previsao || 0}</span>
+                </div>                            
+              </div>
+              
+              <div className="detalhes-linha-info">                             
+                <div className="detalhes-coluna-fixa">
+                  <label className='detalhes-label'>PF (Pontos de Função): </label>
+                  <span className="detalhes-valor">{itemSelecionado.pf || itemSelecionado.pfs || '0'}</span>
+                </div>
+                <div style={{ alignItems: 'center', gap: '6px' }}>
+                  <label className='detalhes-label'>OS SGAT: </label>
+                  <span className="detalhes-valor">{itemSelecionado.sgat || itemSelecionado.ossgat || '-'}</span>
+                </div>
+              </div>
+
+              <div className="detalhes-linha-info">                             
+                <div className="detalhes-coluna-fixa">
+                  <label className='detalhes-label'>Quantidade de Testes: </label>
+                  <span className="detalhes-valor">{itemSelecionado.testes || 0}</span>
+                </div>
+                <div className="detalhes-coluna-fluida">
+                  <label className='detalhes-label'>Cliente: </label>
+                  <span className="detalhes-valor">{itemSelecionado.cliente || 0}</span>
+                </div>
+              </div>
+
+              <div className="detalhes-linha-info">                             
+                <div className="detalhes-coluna-fixa">
+                  <label className='detalhes-label'>Finalizado em: </label>
+                  <span className="detalhes-valor">{itemSelecionado.fim || 0}</span>
+                </div>
+                <div className="detalhes-coluna-fluida">
+                  <label className='detalhes-label'>Faturado em: </label>
+                  <span className="detalhes-valor">{itemSelecionado.faturado || 0}</span>
+                </div>
+              </div>
+              
+              <div className="detalhes-linha-info"> 
+                <div className="detalhes-coluna-fixa">
+                  <label className='detalhes-label'>Observação</label>
+                  <div className="detalhes-coluna-fluida">
+                    <span className="detalhes-valor">{itemSelecionado.observacao || 'Nenhuma observação registrada.'}</span>
+                  </div>                               
+                </div>
+              </div>
+                  
             </aside>
           )}
 

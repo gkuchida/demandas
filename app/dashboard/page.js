@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { X, Search, User, Layers, Calendar, HelpCircle, Loader2, FileText } from 'lucide-react';
 import Sidebar from '../componentes/sidebar/sidebar';
+import GraficosDashboard from '../graficos/graficos';
 import './dashboard.css';
 
 export default function Dashboard() {
@@ -13,6 +14,8 @@ export default function Dashboard() {
   const [statusErro, setStatusErro] = useState(null);
   const [modalAberto, setModalAberto] = useState(false); 
   const [buscaInterna, setBuscaInterna] = useState(''); 
+  const [itemSelecionado, setItemSelecionado] = useState(null);
+  
 
   useEffect(() => {
     async function carregarDadosDoBanco() {
@@ -34,7 +37,6 @@ export default function Dashboard() {
             return itemFormatado;
           });
 
-          // Ordenação mantida por ID decrescente
           listagem.sort((a, b) => (parseInt(b.anotacao_id, 10) || 0) - (parseInt(a.anotacao_id, 10) || 0));
 
           setDemandasReais(listagem);
@@ -44,40 +46,89 @@ export default function Dashboard() {
         setStatusErro('conexao');
       }
     }
-    carregarDadosDoBanco();
+  carregarDadosDoBanco();
   }, []);
 
-  // --- SUA LÓGICA ORIGINAL DE CONTAGEM (PRESERVADA) ---
+  const normalizarTexto = (texto) => {
+    return String(texto || '')
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase();
+  };
+  
   const getValor = (texto, campo = 'estado') => {
     if (texto === 'Total') return demandasReais.length;
+    const textoNormalizado = normalizarTexto(texto);
+
     return demandasReais.filter(d => {
       if (!d) return false;
-      const estadoItem = d.estado ? String(d.estado).trim().toLowerCase() : '';
-      if (campo === 'situacao' && (estadoItem === 'resolvido' || estadoItem === 'cancelado')) return false;
-      return String(d[campo] || '').trim().toLowerCase() === texto.toLowerCase().trim();
+      const estadoItem = normalizarTexto(d.estado);
+      
+      // Regra de exclusão para o card "Sem análise"
+      if (textoNormalizado === 'sem analise') {
+        if (estadoItem === 'resolvido' || estadoItem === 'cancelado' || estadoItem === 'fechado') {
+          return false;
+        }
+      } else {
+        // Regra padrão antiga para os demais cards
+        if (estadoItem === 'cancelado') return false;
+
+        if (estadoItem === 'resolvido' && textoNormalizado !== 'resolvido') {
+          return false;
+        }
+      }
+            
+      if (campo === 'situacao' && estadoItem === 'resolvido') {
+        const situacoesPendentes = [
+          'resolvido mas aguarda homologação do cliente', 
+          'resolvido com pendencia de pf', 
+          'resolvido com pendência de pf', 
+          'aguardando celepar testar', 
+          'aguardando cliente homologar'
+        ].map(normalizarTexto);
+        if (situacoesPendentes.includes(textoNormalizado)) return false;
+      }
+      
+      return normalizarTexto(d[campo]) === textoNormalizado;
     }).length;
   };
 
-  // --- SUAS CATEGORIAS EXATAS (PRESERVADAS) ---
+  const getValorFinalizadoPendencias = () => {
+    const termosNormalizados = [
+      'resolvido mas aguarda homologação do cliente', 
+      'resolvido com pendencia de pf', 
+      'resolvido com pendência de pf', 
+      'aguardando celepar testar', 
+      'aguardando cliente homologar'
+    ].map(normalizarTexto);
+
+    return demandasReais.filter(d => {
+      if (!d) return false;
+      const estadoItem = normalizarTexto(d.estado);
+      const situacaoItem = normalizarTexto(d.situacao);
+
+      return estadoItem === 'resolvido' && termosNormalizados.includes(situacaoItem);
+    }).length;
+  };
+
   const categorias = [
     { titulo: 'Total de demandas', valor: getValor('Total'), cor: 'cinza' },
     { titulo: 'Atrasado', valor: getValor('atrasado', 'situacao'), cor: 'vermelho' },
-    { titulo: 'Sem análise', valor: getValor('sem análise', 'situacao'), cor: 'azul-claro' },
-    { titulo: 'Aguardando entrega', valor: getValor('aguardando entrega digidata (no prazo)', 'situacao'), cor: 'creme' },
+    { titulo: 'No prazo', valor: getValor('aguardando entrega digidata (no prazo)', 'situacao'), cor: 'creme' },
+    { titulo: 'Sem análise', valor: getValor('sem análise', 'situacao'), cor: 'azul-claro' },    
     { titulo: 'Sem previsão', valor: getValor('aguardando novo prazo e pacote digidata', 'situacao'), cor: 'indigo' },
-    { titulo: 'Aguardando Celepar testar', valor: getValor('aguardando celepar testar', 'situacao'), cor: 'ambar' },
-    { titulo: 'Aguardando Cliente', valor: getValor('aguardando cliente homologar', 'situacao'), cor: 'roxo' },
+    { titulo: 'Em teste - Celepar', valor: getValor('aguardando celepar testar', 'situacao'), cor: 'ambar' },
+    { titulo: 'Em homologação com o cliente', valor: getValor('aguardando cliente homologar', 'situacao'), cor: 'roxo' },
     { titulo: 'Finalizado', valor: getValor('resolvido', 'estado'), cor: 'verde-escuro' },
     { 
       titulo: 'Finalizado com pendências', 
-      valor: getValor('resolvido mas aguarda homologação do cliente', 'situacao') + 
-            getValor('resolvido com pendencia de pf', 'situacao') +
-            getValor('resolvido com pendência de pf', 'situacao'), 
+      valor: getValorFinalizadoPendencias(), 
       cor: 'rosa' 
     },
+    { titulo: 'Conflito de PF', valor: getValor('verificando conflito de pf', 'estado'), cor: 'grafite' },
   ];
 
-  // --- SUA LÓGICA ORIGINAL DE FILTRAGEM (PRESERVADA) ---
   const demandasFiltradas = demandasReais.filter(item => {
     if (filtroAtivo === 'Total de demandas') return true;    
     
@@ -86,25 +137,49 @@ export default function Dashboard() {
       'Sem análise': { campo: 'situacao', termo: 'sem análise' },
       'Aguardando entrega': { campo: 'situacao', termo: 'aguardando entrega digidata (no prazo)' },
       'Sem previsão': { campo: 'situacao', termo: 'aguardando novo prazo e pacote digidata' },
-      'Aguardando Celepar testar': { campo: 'situacao', termo: 'aguardando celepar testar' },
-      'Aguardando Cliente': { campo: 'situacao', termo: 'aguardando cliente homologar' },
+      'Em teste - Celepar': { campo: 'situacao', termo: 'aguardando celepar testar' },
+      'Em homologação com o cliente': { campo: 'situacao', termo: 'aguardando cliente homologar' },
       'Finalizado': { campo: 'estado', termo: 'resolvido' },
       'Finalizado com pendências': { 
         campo: 'situacao',        
-        termos: ['resolvido mas aguarda homologação do cliente', 'resolvido com pendencia de pf', 'resolvido com pendência de pf']
+        termos: [
+          'resolvido mas aguarda homologação do cliente', 
+          'resolvido com pendencia de pf', 
+          'resolvido com pendência de pf',
+          'aguardando celepar testar',
+          'aguardando cliente homologar'
+        ]
       },
+      'Conflito de PF': { campo: 'estado', termo: 'verificando conflito de pf' },
     };
 
     const config = deParaFiltros[filtroAtivo] || { campo: 'estado', termo: filtroAtivo.toLowerCase() };
-    const estadoItem = item.estado ? String(item.estado).trim().toLowerCase() : '';
-    const valorItem = item[config.campo] ? String(item[config.campo]).trim().toLowerCase() : '';
+    const estadoItem = normalizarTexto(item.estado);
+    const valorItem = normalizarTexto(item[config.campo]);  
+    
+    if (filtroAtivo === 'Finalizado com pendências') {
+      return estadoItem === 'resolvido' && config.termos.map(normalizarTexto).includes(valorItem);
+    }
+    
+    if (filtroAtivo === 'Finalizado') {
+      return estadoItem === 'resolvido';
+    }
 
-    if (config.campo === 'situacao' && (estadoItem === 'resolvido' || estadoItem === 'cancelado')) return false;
-    if (config.termos) return config.termos.some(t => t.trim().toLowerCase() === valorItem);
-    return valorItem === config.termo.trim().toLowerCase();
+    // Aplica o mesmo filtro de exclusão visual ao abrir a gaveta do "Sem análise"
+    if (filtroAtivo === 'Sem análise') {
+      if (estadoItem === 'resolvido' || estadoItem === 'cancelado' || estadoItem === 'fechado') {
+        return false;
+      }
+    } else {
+      if (estadoItem === 'resolvido') return false;
+    }
+   
+    if (config.termos) {
+      return config.termos.map(normalizarTexto).includes(valorItem);
+    }
+    return valorItem === normalizarTexto(config.termo);
   });
 
-  // --- FILTRO ADICIONAL DE TEXTO DENTRO DO POP-UP ---
   const demandasExibicaoFinal = demandasFiltradas.filter(item => {
     const termo = buscaInterna.toLowerCase().trim();
     if (!termo) return true;
@@ -123,7 +198,8 @@ export default function Dashboard() {
   const handleCardClick = (titulo) => {
     setFiltroAtivo(titulo);
     setBuscaInterna('');
-    setModalAberto(true); // Abre a gaveta de dados na mesma tela
+    setItemSelecionado(null);
+    setModalAberto(true); 
   };
 
   return (
@@ -131,51 +207,59 @@ export default function Dashboard() {
       <Sidebar />
       <main className="dashboard-content">
         <header className="dashboard-header">
-          <h1>Demandas com a Digidata</h1>
-          <p className="dashboard-sub">Clique em qualquer indicador para abrir e detalhar os registros</p>
+          <div className="dashboard-tag">
+            <h1>Demandas com a Digidata</h1>
+            <p className="dashboard-sub">Clique em qualquer indicador para abrir e detalhar o registro</p>  
+          </div>
+          
         </header>
   
-        {/* FEEDBACK DE CARREGAMENTO INTEGRAÇÃO BANCO */}
         {demandasReais.length === 0 && !statusErro ? (
           <div className="loading-fullscreen">
             <Loader2 className="animate-spin" size={36} />
             <p>Carregando dados da API...</p>
           </div>
         ) : (
-          /* GRID EXPANDIDO COM CARDS MAIORES COBRINDO A TELA */
-          <section className="cards-grid-fullscreen">
-            {categorias.map((cat) => (
-              <div 
-                key={cat.titulo}
-                className={`card-gigante-novo ${cat.cor} ${filtroAtivo === cat.titulo && modalAberto ? 'active' : ''}`}
-                onClick={() => {
-                  // SE FOR O TOTAL DE DEMANDAS, REDIRECIONA PARA A PÁGINA LISTAR
-                  if (cat.titulo === 'Total de demandas') {
-                    router.push('/listar');
-                  } else {
-                    // SE FOR QUALQUER OUTRO STATUS, ABRE A GAVETA NORMALMENTE
-                    handleCardClick(cat.titulo);
-                  }
-                }}
-              >
-                <span className="card-gigante-top">{cat.titulo}</span>
-                <span className="card-gigante-value">{statusErro ? '?' : cat.valor}</span>
-                <span className="card-gigante-action">
-                  {cat.titulo === 'Total de demandas' ? 'Ver lista completa →' : 'Ver demandas →'}
-                </span>
+          <>
+            <section className="cards-grid-fullscreen">
+              {categorias.map((cat) => (
+                <div 
+                  key={cat.titulo}
+                  className={`card-gigante-novo ${cat.cor} ${filtroAtivo === cat.titulo && modalAberto ? 'active' : ''}`}
+                  onClick={() => {
+                    if (cat.titulo === 'Total de demandas') {
+                      router.push('/listar');
+                    } else {
+                      handleCardClick(cat.titulo);
+                    }
+                  }}
+                >
+                  <span className="card-gigante-top">{cat.titulo}</span>
+                  <div className="card-gigante-valor">
+                    <span className="card-gigante-value">{statusErro ? '?' : cat.valor}</span>                    
+                  </div >
+                  <span className="card-gigante-action">
+                      {cat.titulo === 'Total de demandas' ? 'Ver lista completa →' : 'Ver demandas →'}
+                    </span>
+                </div>
+              ))}
+            </section>
+
+            {demandasReais.length > 0 && (
+              <div className="dashboard-grafico">
+                <GraficosDashboard dados={demandasReais} />
               </div>
-            ))}
-          </section>
+            )}
+          </>
         )}
   
-        {/* GAVETA LATERAL POP-UP (CONTEXTO EM TELA) */}
-        {modalAberto && (
+  {modalAberto && (
           <div className="gaveta-overlay" onClick={() => setModalAberto(false)}>
-            <div className="gaveta-container" onClick={(e) => e.stopPropagation()}>
+            <div className="gaveta-container" onClick={(e) => e.stopPropagation()} >
               
               <header className="gaveta-header">
                 <div>
-                  <h2>{filtroAtivo}</h2>
+                  <h2>Situação da demanda: {filtroAtivo}</h2>
                   <p>Encontrados {demandasExibicaoFinal.length} registros</p>
                 </div>
                 <button className="btn-close-gaveta" onClick={() => setModalAberto(false)}>
@@ -183,7 +267,6 @@ export default function Dashboard() {
                 </button>
               </header>
   
-              {/* Input de filtro interno rápido */}
               <div className="gaveta-busca">
                 <Search size={16} />
                 <input 
@@ -194,39 +277,144 @@ export default function Dashboard() {
                 />
               </div>
   
-              {/* Corpo da lista rolável */}
               <div className="gaveta-corpo">
                 {statusErro ? (
                   <div className="erro-conexao-box">
                     Erro de comunicação com a API (Status: {statusErro})
                   </div>
                 ) : demandasExibicaoFinal.length > 0 ? (
-                  <div className="gaveta-lista">
-                    {demandasExibicaoFinal.map((item) => (
-                      <div 
-                        key={item.anotacao_id}
-                        className="demanda-lista-card"
-                        onClick={() => router.push(`/visualizar?id=${item.id}`)}
-                      >
-                        <div className="card-linha-um">
-                          <span className="card-pds-badge">{item.pdsdigidata || 'Sem PDS'}</span>                          
-                        </div>
-                        
-                        <p className="card-txt-obs">{item.observacao || 'Sem observações gravadas.'}</p>
-                        
-                        <div className="card-linha-dados">
-                          <span><User size={12} /> {item.responsavel || 'Sem Analista'}</span>
-                          <span><Layers size={12} /> PF: {item.pf || item.pfs || '0'}</span>
-                          <span className="card-sgat-badge"><FileText size={12} /> OS: {item.sgat || item.ossgat || '--'}</span>
-                          <span><Calendar size={12} /> Aberto em: {formatarData(item.abertura || item.pdsabertoem || '-')}</span>
-                        </div>
+                  
+                  /* ESTRUTURA IGUAL AO LISTAR: PAINEL SPLIT */
+                  <div className="painel-split">                    
+                    {/* LADO ESQUERDO: Lista de Cards da Gaveta */}
+                    <section className="tabela-container-master">
+                      <div className="gaveta-lista">
+                        {demandasExibicaoFinal.map((item) => {
+                          const estaAtivo = itemSelecionado?.anotacao_id === item.anotacao_id;
+                          return (
+                            <div 
+                              key={item.anotacao_id}
+                              className={`demanda-lista-card ${estaAtivo ? 'linha-ativa' : ''}`}
+                              onClick={() => setItemSelecionado(item)}                              
+                            >
+                              <div className="card-linha-um">
+                                <span className="card-pds-badge">{item.pdsdigidata || 'Sem PDS'}</span>                                         
+                              </div>
+                              
+                              <div className="card-linha-dados">
+                                <span><User size={12} /> {item.responsavel || 'Sem Analista'}</span>
+                                <span><Layers size={12} /> PF: {item.pf || item.pfs || '0'}</span>
+                                <span className="card-sgat-badge"><FileText size={12} /> OS: {item.sgat || item.ossgat || '--'}</span>
+                                <span><Calendar size={12} /> Aberto em: {formatarData(item.abertura || item.pdsabertoem || '-')}</span>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
-                    ))}
+                    </section>
+
+                    {/* LADO DIREITO: Exibição dos Detalhes da Demanda Selecionada */}
+                    <aside className="painel-detalhes">    
+                      {itemSelecionado ? (
+                        <div className="detalhes-conteudo-lista">
+                          <div className="detalhes-item">                            
+                            <div className="detalhes-selecionado-titulo">
+                              {itemSelecionado.pdsdigidata}
+                            </div>
+                          </div>
+
+                          <div className="detalhes-selecionado">                             
+                            <div className="detalhes-selecionado-item">
+                              <label className="detalhes-selecionado-label">Estado: </label>
+                              <span className="badge-situacao">
+                                {itemSelecionado.estado || '-'}
+                              </span>
+                            </div>                            
+                            <div className="detalhes-selecionado-item">
+                              <label className="detalhes-selecionado-label">Situação: </label>
+                              <span className="badge-situacao">
+                                {itemSelecionado.situacao || 'Sem situação'}
+                              </span>
+                            </div>
+                          </div>                          
+
+                          <div className="detalhes-selecionado"> 
+                            <div className="detalhes-selecionado-item">
+                              <label className="detalhes-selecionado-label">Data de Abertura: </label>
+                              <span className="badge-situacao">{formatarData(itemSelecionado.abertura || itemSelecionado.pdsabertoem || '-')}</span>
+                            </div>
+                            <div className="detalhes-selecionado-item">                            
+                              <label className="detalhes-selecionado-label">Responsável: </label>
+                              <span className="badge-situacao">{itemSelecionado.responsavel || '-'}</span>
+                            </div>
+                          </div>
+
+                          <div className="detalhes-selecionado"> 
+                            <div className="detalhes-selecionado-item">
+                              <label className="detalhes-selecionado-label">Analisado em: </label>
+                              <span className="badge-situacao">{itemSelecionado.analisado || 0}</span>
+                            </div>
+                            <div className="detalhes-selecionado-item">
+                              <label className="detalhes-selecionado-label">Previsão de entrega: </label>
+                              <span className="badge-situacao">{itemSelecionado.previsao || 0}</span>
+                            </div>                            
+                          </div>
+                          
+                          <div className="detalhes-selecionado"> 
+                            <div className="detalhes-selecionado-item">
+                              <label className="detalhes-selecionado-label">PF (Pontos de Função): </label>
+                              <span className="badge-situacao" >{itemSelecionado.pf || itemSelecionado.pfs || '0'}</span>
+                            </div>
+                            <div className="detalhes-selecionado-item">
+                              <label className="detalhes-selecionado-label">OS SGAT: </label>
+                              <span className="badge-situacao">{itemSelecionado.sgat || itemSelecionado.ossgat || '-'}</span>
+                            </div>
+                          </div>
+
+                          <div className="detalhes-selecionado"> 
+                            <div className="detalhes-selecionado-item">
+                              <label className="detalhes-selecionado-label">Quantidade de Testes: </label>
+                              <span className="badge-situacao">{itemSelecionado.testes || 0}</span>
+                            </div>
+                            <div className="detalhes-selecionado-item">
+                              <label className="detalhes-selecionado-label">Cliente: </label>
+                              <span className="badge-situacao">{itemSelecionado.cliente || 0}</span>
+                            </div>
+                          </div>
+
+                          <div className="detalhes-selecionado"> 
+                            <div className="detalhes-selecionado-item">
+                              <label className="detalhes-selecionado-label">Finalizado em: </label>
+                              <span className="badge-situacao">{itemSelecionado.fim || 0}</span>
+                            </div>
+                            <div className="detalhes-selecionado-item">
+                              <label className="detalhes-selecionado-label">Faturado em: </label>
+                              <span className="badge-situacao">{itemSelecionado.faturado || 0}</span>
+                            </div>
+                          </div>
+                          
+                          <div className="detalhes-selecionado">
+                            <div className="detalhes-selecionado-item observacao-item">
+                              <label className="detalhes-selecionado-label">Observação</label>
+                              <span className="detalhes-selecionado-texto">
+                                {itemSelecionado.observacao || 'Nenhuma observação registrada.'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="visualizar">
+                          <HelpCircle size={32} className="helpcircle" />
+                          <p>Selecione uma demanda ao lado para visualizar os detalhes.</p>
+                        </div>
+                      )}
+                    </aside>
+
                   </div>
                 ) : (
                   <div className="gaveta-vazia">
                     <HelpCircle size={32} />
-                    <p>Nenhuma demanda localizada para os filtros vigentes.</p>
+                    <p>Nenhuma demanda localizada para o filtro selecionado.</p>
                   </div>
                 )}
               </div>
@@ -236,6 +424,5 @@ export default function Dashboard() {
         )}
       </main>
     </div>
-  
   );
 }

@@ -26,10 +26,22 @@
   }
   
   /* Grid de Cards SGAT */
-  .grid-sgat {
+  .grid-sgat { 
     display: grid;
     grid-template-columns: 1fr; 
     gap: 40px;
+  }
+
+  .grid-sgat p{
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 50px;
+    color: #666;
+  }
+
+  .animate-spin{
+    margin: 0 auto 15px auto;
+    color:#2563eb;
   }
   
   /* Card da OS */
@@ -110,7 +122,7 @@
   }
 
     /*Campo de Busca */
-  .input-busca {
+  .input-busca {  
     position: absolute;
     display: flex;    
     background: white;
@@ -119,7 +131,7 @@
     padding: 8px 12px;
     transition: all 0.2s ease;
     width: auto;
-    max-width: 50px; 
+    max-width: 200px; 
     top: 55px;
     margin-left: 830px;
   }
@@ -139,7 +151,7 @@
     border: none;
     outline: none;
     width: 100%;
-    font-size: 0.95rem;
+    font-size: 12px;
     color: #1e293b;
     background: transparent;
   }

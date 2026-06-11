@@ -1,0 +1,240 @@
+/* ==========================================================================
+   VARIÁVEIS DE ESTILO - INTERFACE MODERNA (SaaS)
+   ========================================================================== */
+   :root {
+    --bg-app: #f8fafc;
+    --bg-card: #ffffff;
+    --border-default: #e2e8f0;
+    --text-title: #0f172a;
+    --text-muted: #64748b;
+    --text-body: #475569;
+    
+    /* Cores de Ação */
+    --primary-color: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
+  
+    /* Estados de Erro */
+    --danger-bg: #fef2f2;
+    --danger-border: #fca5a5;
+    --danger-text: #991b1b;
+  
+    /* Efeitos */
+    --shadow-normal: 0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px -1px rgba(15, 23, 42, 0.03);
+    --shadow-hover: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+    --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }  
+  /* Reset básico para evitar surpresas de layout */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  /* ==========================================================================
+     ESTRUTURA DA PÁGINA (LAYOUT PRINCIPAL)
+     ========================================================================== */
+  body {
+    background: #e2e8f0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  .container-geral {
+    display: flex;
+    min-height: 100vh;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  
+  .container-main {
+    width: 100%;
+    max-width: 800px; /* Alinha o conteúdo ao centro de forma elegante */
+  }
+  
+  /* HEADER DA PÁGINA */
+  .relatorios-header {
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border-default);
+    padding-bottom: 18px;
+  }
+  
+  .relatorios-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-title);
+    letter-spacing: -0.02em;
+  }
+  
+  /* ==========================================================================
+     CARD DE CONTROLE CENTRAL
+     ========================================================================== */
+  .card-controle {
+    width: 100%;
+    background-color: var(--bg-card);
+    border-radius: 12px;
+    border: 1px solid var(--border-default);
+    padding: 32px;
+    box-shadow: var(--shadow-normal);
+    transition: var(--transition-smooth);
+  }
+  
+  .card-controle:hover {
+    box-shadow: var(--shadow-hover);
+  }
+  
+  /* ==========================================================================
+     ESTADOS DE CARREGAMENTO (LOADING) E ERRO
+     ========================================================================== */
+  .loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 0;
+    font-size: 14px;
+    color: var(--text-body);
+    font-weight: 500;
+    gap: 12px;
+  }
+  
+  .loader-icon {
+    color: var(--primary-color);
+    width: 32px;
+    height: 32px;
+    animation: spin 1s linear infinite; /* Adicionado um comportamento real de loading */
+  }
+  
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  
+  /* ESTADO DE ERRO */
+  .error-box {
+    display: flex;
+    gap: 12px;
+    background-color: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    padding: 16px;
+    border-radius: 8px;
+    color: var(--danger-text);
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+  
+  .error-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+  }
+  
+  .error-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  
+  /* ==========================================================================
+     CONTEÚDO DO CARD (INFO & DESCRITIVO)
+     ========================================================================== */
+  .info-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  
+  .icon-wrapper {
+    background-color: var(--primary-light);
+    padding: 12px;
+    border-radius: 10px;
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  
+  .info-text-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  
+  .info-text-container h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-title);
+    letter-spacing: -0.01em;
+  }
+  
+  .info-text-container p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  
+  .descritivo-texto {
+    font-size: 15px;
+    color: #000800;
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  .lista-descritiva {
+    padding-left: 50px;   
+    margin-top: 6px;      
+    list-style-type: disc;
+    font-size: 15px;
+    color: #000800;
+    margin-bottom: 20px;
+  }
+  
+  /* Opcional: espaçamento sutil entre os itens da lista */
+  .lista-descritiva li {
+    margin-bottom: 4px;
+  }
+    
+  /* ==========================================================================
+     BOTÃO DE DOWNLOAD INTERATIVO
+     ========================================================================== */
+  .btn-download {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 300px; 
+    color: #ffffff;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    transition: var(--transition-smooth);
+    margin: 0 auto; 
+    margin-top: 80px;
+  }
+  
+  .btn-download:not(:disabled) {
+    background-color: var(--primary-color);
+    cursor: pointer;
+    box-shadow: 0 4px 12px 0 rgba(37, 99, 235, 0.2);
+  }
+  
+  .btn-download:disabled {
+    background-color: #e2e8f0;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+  
+  .btn-download:not(:disabled):hover {
+    background-color: var(--primary-hover);
+    box-shadow: 0 6px 20px 0 rgba(37, 99, 235, 0.3);
+    transform: translateY(-1px);
+  }
+  
+  .btn-download:not(:disabled):active {
+    transform: translateY(0);
+  }

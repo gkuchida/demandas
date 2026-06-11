@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Save, Trash2, XCircle, FileSearch } from 'lucide-react';
-import { useSearchParams } from 'next/navigation'; // Captura os parâmetros da URL
+import { useSearchParams } from 'next/navigation';
 import './estilo.css';
 
 export default function AtualizarCadastro() {
@@ -29,7 +29,6 @@ export default function AtualizarCadastro() {
     observacao: ''    
   });
 
-  // --- CARREGAMENTO AUTOMÁTICO VIA URL QUERY PARAMETERS ---
   useEffect(() => {
     const pdsDaUrl = searchParams.get('pds');
     
@@ -42,8 +41,7 @@ export default function AtualizarCadastro() {
 
           const dadosDoBanco = await resposta.json();
           
-          if (Array.isArray(dadosDoBanco)) {
-            // Encontra a PDS correspondente enviada pela página anterior
+          if (Array.isArray(dadosDoBanco)) {            
             const itemEncontrado = dadosDoBanco.find(item => {
               const vPdsDigidata = String(item.PDSDIGIDATA || item.pdsdigidata || '').trim().toLowerCase();
               return vPdsDigidata === String(pdsDaUrl).trim().toLowerCase();
@@ -54,6 +52,24 @@ export default function AtualizarCadastro() {
               for (let chave in itemEncontrado) {
                 itemFormatado[chave.toLowerCase()] = itemEncontrado[chave];
               }
+              
+              const normalizarEstado = (est) => {
+                const texto = String(est || '').trim().toLowerCase();
+                if (!texto || texto === '-' || texto === '--') return '';
+                
+                if (texto.includes('homologacao') || texto.includes('homologação')) return 'homologacao';
+                if (texto.includes('teste')) return 'teste';
+                if (texto.includes('atribuido') || texto.includes('atribuído')) return 'atribuido';
+                if (texto.includes('admitido')) return 'admitido';
+                if (texto.includes('cancelado')) return 'cancelado';
+                if (texto.includes('homologado')) return 'homologado';
+                if (texto.includes('novo')) return 'novo';
+                if (texto.includes('paralisado')) return 'paralisado';
+                if (texto.includes('resolvido')) return 'resolvido';
+                if (texto.includes('retorno')) return 'retorno';
+                
+                return texto; 
+              };
 
               setFormData({
                 id: itemFormatado.id || '',
@@ -64,7 +80,7 @@ export default function AtualizarCadastro() {
                 abertura: itemFormatado.abertura || itemFormatado.pdsabertoem || '',
                 analisado: itemFormatado.analisado || '',
                 previsao: itemFormatado.previsao || '',
-                estado: String(itemFormatado.estado || '').toLowerCase(),
+                estado: normalizarEstado(itemFormatado.estado), 
                 testes: String(itemFormatado.testes || '0'),
                 situacao: itemFormatado.situacao || '',
                 pf: itemFormatado.pf || itemFormatado.pfs || '0',
@@ -88,14 +104,11 @@ export default function AtualizarCadastro() {
       carregarDadosAutomatico();
     }
   }, [searchParams]);
-
-  // --- SALVAR ALTERAÇÕES (CRIA NOVA LINHA VIA POST) ---
+  
   const handleSalvar = async (e) => {
     e.preventDefault();
 
-    const usuarioLogado = typeof window !== 'undefined' ? (localStorage.getItem('usuario_logado') || 'Sistema') : 'Sistema';
-
-    // Objeto formatado com chaves correspondentes para inserção de novas linhas no Oracle
+    const usuarioLogado = typeof window !== 'undefined' ? (localStorage.getItem('usuario_logado') || 'Sistema') : 'Sistema';    
     const dadosParaSalvar = {
       demanda: {
         ID: formData.id ? Number(formData.id) : null,
@@ -160,7 +173,7 @@ export default function AtualizarCadastro() {
   };
 
   return (
-    <div className="atualizar-wrapper" style={{ paddingTop: '20px' }}>
+    <div className="atualizar-wrapper" style={{ paddingTop: '20px' }}><h2 className="atualiza-h2">Formulário de atualização</h2>
       
       <div className={`dados-container ${carregado ? 'ativo' : 'inativo'}`}>
         {loading ? (
@@ -172,18 +185,16 @@ export default function AtualizarCadastro() {
             <FileSearch size={48} />
             <p>Nenhum PDS ativo enviado para atualização. Acesse pela tela de visualização.</p>
           </div>
-        ) : (
-          <form className="form-atualizacao" onSubmit={handleSalvar}>
-            <h2>ATUALIZANDO PDS</h2>
-            <h2 style={{ marginBottom: '20px', color: '#1e293b', fontSize: '20px' }}>{formData.pdsdigidata}</h2>            
+        ) : (          
+          <form className="form-atualizacao" onSubmit={handleSalvar}>           
+            <h2 className="atualizacao-h2">{formData.pdsdigidata}</h2>            
             <div className="grid-campos">
               <div className="campo">
                 <label>Número PDS Mantis Digidata:</label>
                 <input 
                   type="text" 
                   value={formData.pdsdigidata} 
-                  disabled // Mantido desabilitado para garantir a integridade da PDS selecionada
-                  style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed' }}
+                  disabled                   
                 />
               </div>
 
@@ -198,11 +209,33 @@ export default function AtualizarCadastro() {
               
               <div className="campo">
                 <label>Analista responsável:</label>
-                <input 
-                  type="text" 
+                <select 
+                  className="select-customizado"
                   value={formData.responsavel} 
-                  onChange={(e) => setFormData({...formData, responsavel: e.target.value})} 
-                />
+                  onChange={(e) => setFormData({...formData, responsavel: e.target.value})}
+                  required
+                >
+                  <option value="" disabled>Selecione o responsável</option>
+                  <option value="1">Alisson</option>
+                  <option value="2">André</option>
+                  <option value="3">Daniel</option>
+                  <option value="4">Deam</option>
+                  <option value="5">Eiji</option>
+                  <option value="6">Gláucia</option>
+                  <option value="7">Igor</option>
+                  <option value="8">Jean</option>
+                  <option value="9">Jefferson</option>
+                  <option value="10">Julio</option>
+                  <option value="11">Laurence</option>
+                  <option value="12">Lisiane</option>
+                  <option value="13">Marcelo</option>
+                  <option value="14">Mayco</option>
+                  <option value="15">Morio</option>
+                  <option value="16">Nivaldo</option>
+                  <option value="17">Robson</option>
+                  <option value="18">Rony</option>
+                  <option value="19">Rosângela</option>
+                </select>
               </div>
 
               <div className="campo">
@@ -259,6 +292,7 @@ export default function AtualizarCadastro() {
                   <option value="admitido">Admitido</option>
                   <option value="cancelado">Cancelado</option>
                   <option value="homologacao">Em homologação</option>
+                  <option value="teste">Em teste</option>
                   <option value="homologado">Homologado</option>
                   <option value="novo">Novo</option>
                   <option value="paralisado">Paralisado</option>
@@ -353,9 +387,7 @@ export default function AtualizarCadastro() {
             </div>
 
             <div className="rodape-botoes">
-              <p style={{ fontSize: '12px', color: '#666', marginBottom: '10px', width: '100%', textAlign: 'center' }}>
-                Registrando alteração : <strong>{typeof localStorage.getItem('usuario_logado')}</strong>
-              </p>
+              <p>Alterado por: <strong>{typeof localStorage.getItem('usuario_logado')}</strong></p>
               <button type="submit" className="btn-verde" disabled={loading}>
                 <Save size={18} /> {loading ? 'Salvando...' : 'Salvar'}
               </button>
